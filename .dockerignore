@@ -1,0 +1,8 @@
+# Only what server/Dockerfile copies matters; keep the build context small.
+node_modules
+dist
+server-data
+public
+.git
+.github
+docs

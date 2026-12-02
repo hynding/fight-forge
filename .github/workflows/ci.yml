@@ -21,4 +21,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # Built under the same sub-path as GitHub Pages, so the smoke test plays what ships.
       - run: npm run build
+        env:
+          BASE_PATH: /fight-forge/
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke
+        env:
+          BASE_PATH: /fight-forge/

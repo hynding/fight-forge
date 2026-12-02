@@ -7,8 +7,7 @@
 //   npm run perf -- --headed           a real window and GPU: the meaningful number
 //   npm run perf -- --slack 2 --seconds 8
 //
-// Needs Playwright with Chromium (npx playwright install chromium); it isn't a
-// dependency of the game.
+// Needs Playwright's Chromium (npx playwright install chromium).
 
 import { createRequire } from 'node:module'
 import { createServer } from 'vite'
@@ -29,7 +28,7 @@ let chromium: typeof import('playwright').chromium
 try {
   chromium = require('playwright').chromium
 } catch {
-  console.error('Playwright is not installed. Run: npm i -D playwright && npx playwright install chromium')
+  console.error('Playwright is not installed. Run: npm ci && npx playwright install chromium')
   process.exit(2)
 }
 

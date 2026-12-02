@@ -60,6 +60,14 @@ describe('server', () => {
     expect((await app.inject({ url: '/me', headers: { cookie } })).statusCode).toBe(401)
   })
 
+  it('marks the session cookie Secure over HTTPS, and SameSite=None only across sites', async () => {
+    const cookieOf = async (over: Parameters<typeof setup>[0]) =>
+      String((await setup(over).inject({ method: 'POST', url: '/auth/dev', headers: { [CSRF_HEADER]: '1' }, payload: { name: 'a' } })).headers['set-cookie'])
+    expect(await cookieOf({})).not.toMatch(/Secure/)
+    expect(await cookieOf({ secureCookies: true })).toMatch(/Secure; SameSite=Lax/)
+    expect(await cookieOf({ crossSite: true })).toMatch(/Secure; SameSite=None/)
+  })
+
   it('has no dev sign-in unless it is turned on', async () => {
     const app = setup({ devLogin: false })
     const r = await app.inject({ method: 'POST', url: '/auth/dev', headers: { [CSRF_HEADER]: '1' }, payload: { name: 'x' } })
