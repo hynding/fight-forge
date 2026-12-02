@@ -37,16 +37,7 @@ The GitHub OAuth app's callback URL is `<PUBLIC_URL>/auth/github/callback`.
 
 ## Going live
 
-1. Build the container with `docker build -f server/Dockerfile -t fight-forge-api .` and run it on any container host. Mount a persistent volume at `/data`.
-2. Create a GitHub OAuth app (GitHub → Settings → Developer settings → OAuth Apps):
-   - homepage: the game's URL;
-   - callback: `<PUBLIC_URL>/auth/github/callback`.
-
-   Set the client id and secret in the host's environment.
-3. Set `ALLOWED_ORIGINS` to the game's origin (e.g. `https://hynding.github.io`), and set `CROSS_SITE=1` and `PUBLIC_URL`.
-4. Build the game with `VITE_API_URL=<PUBLIC_URL>`. For GitHub Pages, add it as a repository variable and pass it in the deploy workflow.
-5. Set `ADMINS` to whoever moderates (e.g. `github:hynding`).
-6. Back up `DATA_DIR` daily.
+The step-by-step setup (Fly.io, a domain for the game and the API, the GitHub OAuth app, and the repository variables) is [docs/going-live.md](../docs/going-live.md). `fly.toml` at the repository root deploys this server, and the **Deploy API** workflow redeploys it from `main` once the `FLY_API_TOKEN` secret is set. Over HTTPS (`PUBLIC_URL` starting `https://`) the session cookie is `Secure`.
 
 ## API
 

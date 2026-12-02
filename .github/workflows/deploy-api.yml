@@ -1,0 +1,44 @@
+name: Deploy API
+
+# Deploys the pack server (server/) to Fly.io from main, when the server or the
+# pack checks it shares with the game change. Setup: docs/going-live.md.
+# Does nothing until the FLY_API_TOKEN repository secret is set.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/**
+      - src/content/**
+      - content/default/**
+      - package-lock.json
+      - fly.toml
+      - .github/workflows/deploy-api.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - if: env.FLY_API_TOKEN == ''
+        run: echo "FLY_API_TOKEN isn't set, so the API isn't deployed (see docs/going-live.md)."
+      - if: env.FLY_API_TOKEN != ''
+        uses: actions/checkout@v4
+      - if: env.FLY_API_TOKEN != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The server's tests first: never ship a server that fails them.
+      - if: env.FLY_API_TOKEN != ''
+        run: npm ci && npx vitest run server
+      - if: env.FLY_API_TOKEN != ''
+        uses: superfly/flyctl-actions/setup-flyctl@master
+      - if: env.FLY_API_TOKEN != ''
+        run: flyctl deploy --remote-only

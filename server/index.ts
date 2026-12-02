@@ -20,6 +20,7 @@ const app = buildApp(openStore(join(dataDir, 'fight-forge.db')), diskBlobs(join(
   devLogin: env.DEV_LOGIN === '1',
   github,
   crossSite: env.CROSS_SITE === '1',
+  secureCookies: env.PUBLIC_URL?.startsWith('https://') ?? false,
   sessionDays: Number(env.SESSION_DAYS) || 30,
   publishPerHour: Number(env.PUBLISH_PER_HOUR) || 20,
   reportsPerHour: Number(env.REPORTS_PER_HOUR) || 10,

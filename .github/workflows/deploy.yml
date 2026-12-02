@@ -28,10 +28,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # A project site lives under /<repo>/.
+      # A project site lives under /<repo>/; with a custom domain, set the repository variable BASE_PATH to /.
       - run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: ${{ vars.BASE_PATH || format('/{0}/', github.event.repository.name) }}
           # The pack server (server/), set as a repository variable once it's live; empty means no online features.
           VITE_API_URL: ${{ vars.VITE_API_URL }}
       # Unknown paths fall back to the app.

@@ -20,6 +20,8 @@ export interface ServerConfig {
   github?: { clientId: string; clientSecret: string; callbackUrl: string }
   /** Session cookies: Secure and SameSite=None when the game and API are on different sites (production). */
   crossSite: boolean
+  /** Session cookies are Secure (HTTPS only); always on with crossSite. Set when the API is served over HTTPS. */
+  secureCookies?: boolean
   sessionDays: number
   /** Publishes allowed per user per hour. */
   publishPerHour: number
@@ -103,7 +105,7 @@ export const buildApp = (store: Store, blobs: Blobs, config: ServerConfig) => {
     store.createSession(sha256(token), user.id, Date.now() + maxAge * 1000)
     void reply.setCookie(SESSION_COOKIE, token, {
       httpOnly: true,
-      secure: config.crossSite,
+      secure: config.crossSite || !!config.secureCookies,
       sameSite: config.crossSite ? 'none' : 'lax',
       path: '/',
       maxAge,

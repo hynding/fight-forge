@@ -14,6 +14,7 @@
     "pack:sample": "vite-node scripts/build-sample-pack.ts",
     "preperf": "npm run pack:sample",
     "perf": "vite-node scripts/perf-check.ts",
+    "smoke": "vite-node scripts/smoke.ts",
     "server": "tsx server/index.ts"
   },
   "dependencies": {
@@ -42,6 +43,7 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.14",
     "globals": "^15.15.0",
+    "playwright": "^1.63.0",
     "tsx": "^4.23.15",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.73.0",
