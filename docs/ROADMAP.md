@@ -285,6 +285,10 @@ Packs become shareable online. This is the first phase with a server, so it star
 - ~~Grabs and throws, and specials with a meter~~: moved into M5.3 (C5, C6).
 - **Online co-op**: much larger than local co-op (netcode); only worth planning once the fixed-step sim has proven deterministic.
 
+### Phase 7: A more fun default game
+
+Planned in [plans/more-fun.md](plans/more-fun.md), one PR each: F1 knockouts, F2 combos, grades and bests, F3 distinct fighters and moves, F4 hazards, a mid-boss and a third level, F5 survival mode, F6 a choice of fighters.
+
 ---
 
 ## 5. Cross-cutting practices
