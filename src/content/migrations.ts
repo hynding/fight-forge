@@ -11,6 +11,9 @@ type Json = Record<string, unknown>
 /** The boss KO feel a v9 pack's `feel` gets. */
 const BOSS_KO_V10 = { enabled: true, hitStop: 0.5, shake: 0.4, slowMotion: 0.3, duration: 1.5 }
 
+/** The knockout feel a v13 pack's `feel` gets. */
+const KO_V14 = { enabled: true, launch: { x: 6, y: 5 }, hitStop: 0.1, shake: 0.14, rest: 0.6, fade: 0.5 }
+
 /** `MIGRATIONS[n]` upgrades a pack from schemaVersion n to n + 1. */
 export type MigrationTable = Readonly<Record<number, (pack: Json) => Json>>
 
@@ -186,6 +189,12 @@ export const MIGRATIONS: MigrationTable = {
     const input = settings?.input as Json | undefined
     if (!input || 'keyboard2' in input) return pack
     return { ...pack, settings: { ...settings, input: { ...input, keyboard2: KEYBOARD2_V13 } } }
+  },
+  // v14: knockouts. A pack's own `feel` gains `ko`; `audio.land` is new and optional.
+  13: (pack) => {
+    const settings = pack.settings as Json | undefined
+    if (!settings?.feel) return pack
+    return { ...pack, settings: { ...settings, feel: { ko: KO_V14, ...(settings.feel as Json) } } }
   },
 }
 

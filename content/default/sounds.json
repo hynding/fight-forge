@@ -78,5 +78,6 @@
     "freqEnd": 200,
     "duration": 0.25,
     "volume": 0.6
-  }
+  },
+  "thud": { "kind": "synth", "wave": "noise", "freq": 260, "freqEnd": 60, "duration": 0.18, "volume": 0.6 }
 }

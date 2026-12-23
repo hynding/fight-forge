@@ -611,6 +611,13 @@ describe('key bindings', () => {
     expect(build(defaultPack(), old).settings.feel.bossKo).toEqual(DEFAULT_CONFIG.feel.bossKo)
   })
 
+  it('gives a v13 pack\'s feel settings the knockout', () => {
+    const { ko: _ko, ...feel } = DEFAULT_CONFIG.feel
+    void _ko
+    const old = { ...addon({ settings: { feel } }), schemaVersion: 13 }
+    expect(build(defaultPack(), old).settings.feel.ko).toEqual(DEFAULT_CONFIG.feel.ko)
+  })
+
   it('loads a v10 pack unchanged (projectiles are new and optional)', () => {
     const old = { ...addon({ moves: { poke: clone(DEFAULT_CONFIG.moves.jab) } }), schemaVersion: 10 }
     expect(build(defaultPack(), old).moves.poke).toEqual(DEFAULT_CONFIG.moves.jab)

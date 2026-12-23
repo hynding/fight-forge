@@ -4,6 +4,8 @@
 // hits, the sim loop reads for hit-stop, the camera for shake, and the
 // effects layer draws from.
 
+import { addFallen, launchFallen, type Fallen, type KoLaunch, type KoSettings } from './knockout'
+
 export interface FeelSettings {
   /** A brief freeze of the whole fight when a hit lands: base + perDamage × damage seconds, at most max. */
   hitStop: { enabled: boolean; base: number; perDamage: number; max: number }
@@ -21,6 +23,8 @@ export interface FeelSettings {
    * `dealt` times as hard, and a KO at least `ko`.
    */
   rumble: { enabled: boolean; base: number; perDamage: number; max: number; duration: number; dealt: number; ko: number }
+  /** An enemy is knocked out: its body flies back, lands and fades. */
+  ko: KoSettings
   /** A boss's last hit: a long hit-stop, a big shake, then `duration` seconds (real time) at `slowMotion` speed. */
   bossKo: { enabled: boolean; hitStop: number; shake: number; slowMotion: number; duration: number }
 }
@@ -39,11 +43,28 @@ export interface FeelState {
   nextId: number
   /** Bumped when effects are added, so the drawing side knows to re-render. */
   version: number
+  /** Knocked-out bodies still on the stage, oldest first. A new array when one comes or goes. */
+  fallen: readonly Fallen[]
   /** Slow motion: real seconds left, the speed, and the fraction of a frame owed. */
   slow: { timeLeft: number; scale: number; owed: number }
 }
 
-export const createFeel = (): FeelState => ({ hold: 0, shake: 0, effects: [], nextId: 1, version: 0, slow: { timeLeft: 0, scale: 1, owed: 0 } })
+export const createFeel = (): FeelState => ({ hold: 0, shake: 0, effects: [], nextId: 1, version: 0, fallen: [], slow: { timeLeft: 0, scale: 1, owed: 0 } })
+
+/** An enemy is beaten: hold, shake, and send its body flying. */
+export const feelKo = (f: FeelState, s: FeelSettings, launch: KoLaunch): void => {
+  if (!s.ko.enabled) return
+  f.hold = Math.max(f.hold, s.ko.hitStop)
+  f.shake = Math.max(f.shake, s.ko.shake)
+  f.fallen = addFallen(f.fallen, launchFallen(launch, s.ko))
+}
+
+/** Dust where something heavy hits the floor. */
+export const feelDust = (f: FeelState, s: FeelSettings, at: { x: number; y: number; z: number }): void => {
+  if (!s.dust.enabled) return
+  f.effects.push({ id: f.nextId++, age: 0, kind: 'dust', x: at.x, y: at.y, z: at.z, life: s.dust.life, color: s.dust.color })
+  f.version++
+}
 
 /** The boss is beaten: hold, shake, then slow motion. */
 export const feelBossKo = (f: FeelState, s: FeelSettings): void => {

@@ -11,7 +11,7 @@ import { DIRECTIONS, MOVESET_ACTIONS, SITUATIONS } from '../sim/moveset'
 import { GAMEPAD_INPUTS, INPUT_ACTIONS, MOUSE_INPUTS, RAW_PAD_INPUT, type InputAction } from '../sim/input'
 
 /** The pack format version this build reads. Bump it with a migration (M2.3). */
-export const SCHEMA_VERSION = 13
+export const SCHEMA_VERSION = 14
 
 // ---------------------------------------------------------------- primitives
 
@@ -530,6 +530,17 @@ export const settingsSchema = z
             ko: unit,
           })
           .strict(),
+        /** A beaten enemy flies back, lands and fades. */
+        ko: z
+          .object({
+            enabled: z.boolean(),
+            launch: z.object({ x: nonNegative, y: nonNegative }).strict(),
+            hitStop: nonNegative,
+            shake: nonNegative,
+            rest: nonNegative,
+            fade: nonNegative,
+          })
+          .strict(),
         bossKo: z
           .object({ enabled: z.boolean(), hitStop: nonNegative, shake: nonNegative, slowMotion: z.number().gt(0).max(1), duration: nonNegative })
           .strict(),
@@ -546,6 +557,8 @@ export const settingsSchema = z
         clear: idSchema.optional(),
         /** A weapon breaks. */
         break: idSchema.optional(),
+        /** A beaten enemy's body hits the floor. */
+        land: idSchema.optional(),
       })
       .strict(),
   })

@@ -25,6 +25,8 @@ interface GltfModelProps {
   paused: () => boolean
   /** The fighter's name, for the scene's model detail budget. */
   name?: string
+  /** Read every frame: 1 is solid, less fades the model out. */
+  opacity?: () => number
 }
 
 const isStandard = (m: Material): m is MeshStandardMaterial =>
@@ -44,6 +46,7 @@ export const GltfModel = ({
   runtime,
   paused,
   name,
+  opacity,
 }: GltfModelProps) => {
   const { scene, animations } = useGLTF(model.url)
   const groupRef = useRef<Group>(null)
@@ -108,6 +111,15 @@ export const GltfModel = ({
   // drei's useAnimations advances the mixer by the frame delta; freeze it
   // while paused or game over so poses hold like the rest of the game.
   useFrame(() => {
+    if (opacity) {
+      const o = opacity()
+      for (const m of materials) {
+        if (m.opacity === o) continue
+        if (m.transparent !== o < 1) m.needsUpdate = true
+        m.transparent = o < 1
+        m.opacity = o
+      }
+    }
     const want = (budget && budget.detail.get(budgetId.current)) || 'full'
     if (want !== detail.current) {
       detail.current = want

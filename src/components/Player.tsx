@@ -23,6 +23,9 @@ import { screenBounds, type StageView } from '../sim/stage'
 import { FighterBody } from './FighterBody'
 
 
+/** Attacking: a pale glow over the player's own colour, so only being hurt is red. */
+const ATTACK_GLOW = { color: '#cfe4ff', intensity: 0.1 }
+
 interface PlayerProps {
   /** Which player: 1 for player 1. Its fighter is `p1` in the scene. */
   slot: number
@@ -264,7 +267,7 @@ export const Player = forwardRef<RapierRigidBody, PlayerProps>(({ slot, players,
       model={slot === 2 ? (config.coop.p2Model ?? P.model) : P.model}
       colliderHalfExtents={P.colliderHalfExtents}
       color={slot === 2 ? config.coop.p2Color : P.color}
-      attackingColor="#ff4444"
+      attackGlow={ATTACK_GLOW}
       health={playerHealth}
       isAttacking={isAttacking}
       getIntent={() => {

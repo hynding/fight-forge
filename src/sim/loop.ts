@@ -29,6 +29,8 @@ export const SYSTEM_ORDER = {
   combat: 300,
   /** Moves fire projectiles; projectiles fly and hit (after melee, so a move's hit and a throw land in order). */
   projectiles: 310,
+  /** Knocked-out bodies fly, land and fade (for show; nothing reads them). */
+  fallen: 320,
   /** The player collects pickups it stands on. */
   pickups: 350,
   /** Level script: triggers, waves, screen locks, goal (after combat, so kills count this step). */

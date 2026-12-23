@@ -95,7 +95,7 @@ export const GrabSystem = ({ players, runtimes, enemyRefs }: GrabSystemProps) =>
             endGrab(player, cfg)
             if (move.throw.damage > 0) {
               useGameStore.getState().gainMeter(slotOf(playerName), move.throw.damage * config.rules.meter.perDamageDealt)
-              hurtEnemy(thrownId, move.throw.damage, at, playerName)
+              hurtEnemy(thrownId, move.throw.damage, { ...at, y: b.y }, { feel, target, dirX: launch.dirX, knockback: launch }, playerName)
             }
           } else {
             // Pinned in front of the player, facing it.
@@ -188,7 +188,7 @@ export const GrabSystem = ({ players, runtimes, enemyRefs }: GrabSystemProps) =>
           if (shown > 0) useGameStore.getState().damagePlayer(slotOf(otherId), shown)
         } else if (flight.damage > 0) {
           if (isPlayerId(flight.by)) useGameStore.getState().gainMeter(slotOf(flight.by), flight.damage * config.rules.meter.perDamageDealt)
-          hurtEnemy(otherId, flight.damage, t, flight.by)
+          hurtEnemy(otherId, flight.damage, t, { feel, target: other, dirX: flight.dirX, knockback: { x: Math.abs(thrown.velocity.x) * 0.6, y: 3 } }, flight.by)
         }
       })
     })

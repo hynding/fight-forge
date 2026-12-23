@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import type { RapierRigidBody } from '@react-three/rapier'
 import { leadX } from '../sim/players'
 import { activePlayerIds, type ScenePlayers } from './scenePlayers'
 import { useGameStore } from '../store/gameStore'
@@ -12,6 +13,8 @@ import { coopHealthScale } from '../sim/coop'
 import { playMusic, playSound } from '../audio/engine'
 import { feelBossKo, feelBusy } from '../sim/feel'
 import type { SummonRequest } from '../sim/boss'
+import type { FighterRuntime } from '../sim/fighter'
+import { hurtEnemy } from './enemyDamage'
 
 // The "GO →" prompt hides once the player has walked this far past the
 // released lock, or after this long.
@@ -29,6 +32,9 @@ interface LevelDirectorProps {
   players: ScenePlayers
   /** Boss phase summons to spawn (taken from the queue as they come in). */
   summons: SummonRequest[]
+  /** Every fighter's runtime and the enemies' bodies, to knock out a beaten boss's helpers. */
+  runtimes: Map<string, FighterRuntime>
+  enemyRefs: Map<string, RefObject<RapierRigidBody>>
 }
 
 /**
@@ -43,6 +49,8 @@ export const LevelDirector = ({
   view,
   players,
   summons,
+  runtimes,
+  enemyRefs,
 }: LevelDirectorProps) => {
   const [rt] = useState(() => createLevelRuntime(level))
   const go = useRef<{ fromX: number; timeLeft: number } | null>(null)
@@ -154,7 +162,12 @@ export const LevelDirector = ({
         feelBossKo(feel, getConfig().feel)
         if (e.endsLevel) {
           // The helpers go down with the boss.
-          for (const enemy of useGameStore.getState().enemies) store.damageEnemy(enemy.id, enemy.health)
+          for (const enemy of useGameStore.getState().enemies) {
+            const at = enemyRefs.get(enemy.id)?.current?.translation()
+            const target = runtimes.get(enemy.id)
+            if (at && target) hurtEnemy(enemy.id, enemy.health, at, { feel, target, dirX: Math.sign(at.x - player.x) || 1, knockback: { x: 0, y: 0 } })
+            else store.damageEnemy(enemy.id, enemy.health)
+          }
         } else playMusic(level.music)
       } else if (e.kind === 'complete') {
         finishing.current = true
