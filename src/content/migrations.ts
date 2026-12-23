@@ -14,6 +14,13 @@ const BOSS_KO_V10 = { enabled: true, hitStop: 0.5, shake: 0.4, slowMotion: 0.3, 
 /** The knockout feel a v13 pack's `feel` gets. */
 const KO_V14 = { enabled: true, launch: { x: 6, y: 5 }, hitStop: 0.1, shake: 0.14, rest: 0.6, fade: 0.5 }
 
+/** The combo and grade scoring a v14 pack's `scoring` gets. */
+const SCORING_V15 = {
+  combo: { window: 1.8, minHits: 3, perHit: 10, perMove: 50 },
+  noDamage: 2000,
+  grade: { defence: 45, style: 30, speed: 25, targetCombo: 10, targetMoves: 7, s: 88, a: 72, b: 52, c: 32 },
+}
+
 /** `MIGRATIONS[n]` upgrades a pack from schemaVersion n to n + 1. */
 export type MigrationTable = Readonly<Record<number, (pack: Json) => Json>>
 
@@ -195,6 +202,12 @@ export const MIGRATIONS: MigrationTable = {
     const settings = pack.settings as Json | undefined
     if (!settings?.feel) return pack
     return { ...pack, settings: { ...settings, feel: { ko: KO_V14, ...(settings.feel as Json) } } }
+  },
+  // v15: combos and grades. A pack's own `scoring` gains them; a level's `par` is new and optional.
+  14: (pack) => {
+    const settings = pack.settings as Json | undefined
+    if (!settings?.scoring) return pack
+    return { ...pack, settings: { ...settings, scoring: { ...SCORING_V15, ...(settings.scoring as Json) } } }
   },
 }
 

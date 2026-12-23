@@ -119,7 +119,10 @@
     "wallThickness": 0.5
   },
   "scoring": {
-    "enemyKill": 100
+    "enemyKill": 100,
+    "combo": { "window": 1.8, "minHits": 3, "perHit": 10, "perMove": 50 },
+    "noDamage": 2000,
+    "grade": { "defence": 45, "style": 30, "speed": 25, "targetCombo": 10, "targetMoves": 7, "s": 88, "a": 72, "b": 52, "c": 32 }
   },
   "rules": {
     "lives": 3,

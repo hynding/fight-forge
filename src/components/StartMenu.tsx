@@ -1,11 +1,22 @@
 import { useState } from 'react'
 import { useGameStore } from '../store/gameStore'
 import { getConfig, getLevels } from '../content/active'
+import { contentKey } from '../content/library'
+import { formatTime } from '../utils/format'
+import { loadRecords, recordKey, type LevelRecord } from '../score/records'
 import { PackPanel } from './PackPanel'
 import { apiEnabled } from '../net/api'
 import { ControlsPanel } from './ControlsPanel'
 import { getBindings } from '../content/bindings'
 import { deviceHelp, helpExtras } from '../sim/input'
+
+/** A level's best result under its name, once it has one. */
+const BestLine = ({ record }: { record: LevelRecord | undefined }) =>
+  record ? (
+    <div data-testid="level-best" style={{ marginTop: '6px', fontSize: '12px', color: '#ffd27a' }}>
+      {record.grade} · {record.score} · {formatTime(record.time)}
+    </div>
+  ) : null
 
 export const StartMenu = () => {
   const inputDevice = useGameStore((state) => state.inputDevice)
@@ -19,6 +30,9 @@ export const StartMenu = () => {
   const [isHovered, setIsHovered] = useState(false)
   // Re-render the controls line after a remap.
   const [, setControlsVersion] = useState(0)
+
+  const records = loadRecords()
+  const content = contentKey()
 
   // startRun goes to the loading screen, which advances to 'playing' when loaded.
   const handleStartGame = () => startRun(0)
@@ -177,6 +191,7 @@ export const StartMenu = () => {
               }}
             >
               {i + 1}. {level.name.toUpperCase()}
+              <BestLine record={records[recordKey(content, level.id, expectedPlayers)]} />
             </button>
           ))}
         </div>

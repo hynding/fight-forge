@@ -14,6 +14,7 @@ import type { PropDef } from '../sim/props'
 import type { ProjectileDef } from '../sim/projectiles'
 import type { WeaponDef } from '../sim/weapons'
 import type { AudioSettings, MusicDef, SoundDef } from '../audio/types'
+import type { ScoringSettings } from '../sim/style'
 import type { FeelSettings } from '../sim/feel'
 
 /**
@@ -197,9 +198,8 @@ export interface GameConfig {
     wallHeight: number
     wallThickness: number
   }
-  scoring: {
-    enemyKill: number
-  }
+  /** Points, combos and level grades. */
+  scoring: ScoringSettings
   /** Game flow rules. */
   rules: {
     lives: number

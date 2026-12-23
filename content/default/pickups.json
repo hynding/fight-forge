@@ -13,7 +13,7 @@
   },
   "coin": {
     "effect": "score",
-    "amount": 500,
+    "amount": 100,
     "color": "#ffdd33",
     "size": 0.3
   },

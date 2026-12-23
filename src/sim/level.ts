@@ -92,6 +92,8 @@ export interface Level {
   theme: string
   /** Music id in the content's `music`, looping while the level plays. */
   music?: string
+  /** Target time in seconds, for the grade; guessed from the level when left out. */
+  par?: number
   segments: Segment[]
 }
 

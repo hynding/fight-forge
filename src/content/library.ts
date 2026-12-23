@@ -75,6 +75,17 @@ const summary = (p: Installed): PackSummary => ({
   enabled: p.enabled,
 })
 
+/** A short hash of a pack's JSON (FNV-1a), to tell versions of the same pack apart. */
+const jsonHash = (json: unknown): string => {
+  let h = 0x811c9dc5
+  for (const c of JSON.stringify(json)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193)
+  return (h >>> 0).toString(36)
+}
+
+/** Names the exact content being played (for records): the built-in pack plus each enabled import, edits included. */
+export const contentKey = (): string =>
+  ['default', ...enabled().map((p) => `${p.bundle.pack.id}@${p.bundle.pack.version}:${jsonHash(p.bundle.json)}`)].join('+')
+
 /** Re-validate the enabled packs, install them as the active content, and update the menu. */
 const apply = (): void => {
   const r = loadActivePacks()

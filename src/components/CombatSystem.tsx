@@ -109,6 +109,7 @@ export const CombatSystem = ({ players, runtimes, enemyRefs }: CombatSystemProps
           damage: move.damage,
           reaction: move.reaction,
           hitSound: move.hitSound,
+          move: moveName,
           at: { x: hitbox.center.x, y: hitbox.center.y },
         })
         // Each hit a weapon's move lands wears it down.
