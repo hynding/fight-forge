@@ -60,7 +60,7 @@
   "pipeSpin": {
     "shape": "box",
     "size": [
-      1.0,
+      1,
       0.1,
       0.1
     ],
@@ -115,5 +115,33 @@
     "pierce": 2,
     "hitSound": "heavy",
     "spin": -1.5
+  },
+  "bolt": {
+    "shape": "sphere",
+    "size": [
+      0.36,
+      0.36,
+      0.36
+    ],
+    "color": "#7fe8ff",
+    "speed": 9,
+    "lift": 0,
+    "gravity": 0,
+    "hitbox": {
+      "halfX": 0.25,
+      "halfY": 0.25,
+      "halfZ": 0.35
+    },
+    "damage": 8,
+    "reaction": {
+      "hitstun": 0.3,
+      "knockback": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    "lifetime": 1.35,
+    "hitSound": "punch",
+    "spin": 0
   }
 }

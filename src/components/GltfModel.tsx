@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
-import { AnimationAction, Color, Group, LoopOnce, LoopRepeat, Material, Mesh, MeshStandardMaterial } from 'three'
+import { AnimationAction, Color, Group, LoopOnce, LoopRepeat, Material, Mesh, MeshStandardMaterial, PropertyBinding } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { ModelRef } from '../config/defaults'
 import { resolveFighterClip } from '../sim/animation'
 import { getConfig } from '../content/active'
 import type { FighterRuntime } from '../sim/fighter'
 import { registerModel, unregisterModel, type Detail } from '../sim/budget'
+import { weaponHands } from './weaponHands'
 import { useModelBudget } from '../sim/simContext'
 
 type GltfRef = Extract<ModelRef, { kind: 'gltf' }>
 
 const CROSSFADE_SECONDS = 0.15
+/** Attacks blend in faster: a jab lands in a twentieth of a second. */
+const ATTACK_CROSSFADE_SECONDS = 0.05
 
 interface GltfModelProps {
   model: GltfRef
@@ -89,6 +92,14 @@ export const GltfModel = ({
     })
   }, [materials, emissive, emissiveIntensity])
 
+  // Where HeldWeapons draws a weapon in hand. The loader strips dots and such from node names.
+  useEffect(() => {
+    const bone = model.weaponBone && root.getObjectByName(PropertyBinding.sanitizeNodeName(model.weaponBone))
+    if (!bone) return
+    weaponHands.set(runtime, bone)
+    return () => void weaponHands.delete(runtime)
+  }, [root, model.weaponBone, runtime])
+
   // A crowd: fighters far from the player drop their shadows and animate at half rate.
   const budget = useModelBudget()
   const budgetId = useRef(0)
@@ -138,7 +149,7 @@ export const GltfModel = ({
     current.current.state = key
     const clip = resolveFighterClip(
       runtime.state,
-      move ? getConfig().moves[move]?.clip : undefined,
+      move ? [model.moveClips?.[move], getConfig().moves[move]?.clip] : [],
       model.clips,
       available
     )
@@ -148,11 +159,12 @@ export const GltfModel = ({
     // Already looping this clip (e.g. a state that fell back to idle): keep going.
     if (next === prev && clip.loop) return
     next.reset()
+    next.time = Math.min(clip.from, next.getClip().duration)
     next.setEffectiveTimeScale(clip.speed)
     next.setLoop(clip.loop ? LoopRepeat : LoopOnce, Infinity)
     next.clampWhenFinished = !clip.loop
     next.setEffectiveWeight(1)
-    if (prev && prev !== next) next.crossFadeFrom(prev, CROSSFADE_SECONDS, false)
+    if (prev && prev !== next) next.crossFadeFrom(prev, move ? ATTACK_CROSSFADE_SECONDS : CROSSFADE_SECONDS, false)
     next.play()
     current.current.action = next
   })

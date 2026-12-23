@@ -380,7 +380,9 @@ export const checkReferences = (reg: ContentRegistry): ContentError[] => {
     if (id !== undefined && reg.get(`${kind}:${id}`) === undefined) err(origin, path, `unknown ${kind} "${id}"`)
   }
   const checkModel = (m: ModelRefDef, origin: string, path: string) => {
-    if (m.kind !== 'gltf' || m.asset === undefined) return
+    if (m.kind !== 'gltf') return
+    for (const id of Object.keys(m.moveClips ?? {})) expect('move', id, origin, `${path}.moveClips.${id}`)
+    if (m.asset === undefined) return
     const asset = reg.get(`asset:${m.asset}`)
     if (!asset) err(origin, `${path}.asset`, `unknown asset "${m.asset}"`)
     else if (asset.kind !== 'model') err(origin, `${path}.asset`, `asset "${m.asset}" is a ${asset.kind}, not a model`)

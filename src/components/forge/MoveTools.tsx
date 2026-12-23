@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { FRAME, fighterHalfExtents, moveFrames, moveLength, phaseAt, type MoveTiming } from '../../forge/fighter'
-import { getIn, setIn } from '../../forge/paths'
+import { deleteIn, getIn, setIn } from '../../forge/paths'
 import { nodeValue, overrideNode, type TreeNode } from '../../forge/tree'
 import { baseContent, editPack, type PackJson, type WorkspacePack } from '../../forge/workspace'
 import { resolveFighterClip, type ClipMap, type ClipRef } from '../../sim/animation'
@@ -74,8 +74,19 @@ export const MoveTools = ({ pack, node, save }: Props) => {
   }
   const setHitbox = (next: Hitbox) => setMove({ ...move, hitbox: next })
 
-  const clip = resolveFighterClip('attack', move.clip, (model?.clips ?? {}) as ClipMap, new Set(clipNames))
-  const clipName = move.clip === undefined ? '' : typeof move.clip === 'string' ? move.clip : move.clip.name
+  // The player's model may have its own clip for this move, which wins over the move's.
+  const moveId = String(node.path[node.path.length - 1])
+  const modelClip = (model?.moveClips as Record<string, ClipRef> | undefined)?.[moveId]
+  const ownClip = modelClip ?? move.clip
+  const clip = resolveFighterClip('attack', [modelClip, move.clip], (model?.clips ?? {}) as ClipMap, new Set(clipNames))
+  const clipName = ownClip === undefined ? '' : typeof ownClip === 'string' ? ownClip : ownClip.name
+  const setClip = (name: string) => {
+    const ref = typeof ownClip === 'object' ? { ...ownClip, name } : name
+    if (modelClip === undefined) return setMove(name ? { ...move, clip: ref } : (deleteIn(move, ['clip']) as Json))
+    const own = getIn(json, ['settings', 'player']) === undefined ? (setIn(json, ['settings', 'player'], player) as Json) : json
+    const path = ['settings', 'player', 'model', 'moveClips', moveId]
+    save(editPack(pack, (name ? setIn(own, path, ref) : deleteIn(own, path)) as PackJson))
+  }
 
   const boxes: PreviewBox[] = [
     { center: [0, 0, 0], half, color: '#40d070', solid: false },
@@ -157,12 +168,7 @@ export const MoveTools = ({ pack, node, save }: Props) => {
             aria-label="Move clip"
             style={ui.input}
             value={clipName}
-            onChange={(e) => {
-              const next = { ...move } as Json
-              if (!e.target.value) delete next.clip
-              else next.clip = typeof move.clip === 'object' ? { ...move.clip, name: e.target.value } : e.target.value
-              setMove(next)
-            }}
+            onChange={(e) => setClip(e.target.value)}
           >
             <option value="">(the model's attack clip)</option>
             {clipName && !clipNames.includes(clipName) && <option value={clipName}>{clipName} (missing)</option>}
@@ -171,7 +177,7 @@ export const MoveTools = ({ pack, node, save }: Props) => {
             ))}
           </select>
           <div style={{ color: '#667', marginTop: '4px', maxWidth: '220px' }}>
-            Playing: {clip ? `${clip.name} ×${clip.speed}` : 'no clip'}. Set the speed in the form below.
+            Playing: {clip ? `${clip.name} ×${clip.speed}` : 'no clip'}. {modelClip === undefined ? 'Set the speed in the form below.' : "Set the speed in the player's model, under move clips."}
           </div>
         </div>
       </div>

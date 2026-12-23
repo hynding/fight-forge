@@ -11,7 +11,7 @@ import { DIRECTIONS, MOVESET_ACTIONS, SITUATIONS } from '../sim/moveset'
 import { GAMEPAD_INPUTS, INPUT_ACTIONS, MOUSE_INPUTS, RAW_PAD_INPUT, type InputAction } from '../sim/input'
 
 /** The pack format version this build reads. Bump it with a migration (M2.3). */
-export const SCHEMA_VERSION = 15
+export const SCHEMA_VERSION = 16
 
 // ---------------------------------------------------------------- primitives
 
@@ -64,7 +64,7 @@ export const fighterStateSchema = z.enum([
 
 export const clipRefSchema = z.union([
   z.string().min(1),
-  z.object({ name: z.string().min(1), speed: positive.optional() }).strict(),
+  z.object({ name: z.string().min(1), speed: positive.optional(), from: nonNegative.optional() }).strict(),
 ])
 
 export const clipMapSchema = z.record(fighterStateSchema, clipRefSchema)
@@ -83,6 +83,10 @@ export const modelRefSchema = z.discriminatedUnion('kind', [
       rotationY: finite,
       tintMaterials: z.array(z.string()),
       clips: clipMapSchema,
+      /** Move id to clip; wins over the move's own `clip`. */
+      moveClips: z.record(idSchema, clipRefSchema).optional(),
+      /** The bone a weapon in hand is held at (its length along the bone's Y). */
+      weaponBone: z.string().min(1).optional(),
     })
     .strict(),
 ]).superRefine((m, ctx) => {

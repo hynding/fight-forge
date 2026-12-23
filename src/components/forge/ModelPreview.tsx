@@ -21,6 +21,8 @@ export interface PreviewClip {
   name: string
   speed: number
   loop: boolean
+  /** Seconds into the clip to start at. */
+  from: number
 }
 
 export interface PreviewBox {
@@ -83,6 +85,7 @@ const Gltf = ({ model, color, scale, clip, time, onClips, onBounds }: Omit<Props
     const a = actions[clip.name]
     if (!a) return
     a.reset()
+    a.time = clip.from
     a.setLoop(clip.loop ? LoopRepeat : LoopOnce, Infinity)
     a.clampWhenFinished = true
     a.setEffectiveTimeScale(clip.speed)
@@ -96,7 +99,7 @@ const Gltf = ({ model, color, scale, clip, time, onClips, onBounds }: Omit<Props
     const a = clip && actions[clip.name]
     if (a) {
       const d = a.getClip().duration
-      a.time = Math.min(time * clip.speed, d - 1e-4)
+      a.time = Math.min(clip.from + time * clip.speed, d - 1e-4)
       mixer.update(0)
     }
   })

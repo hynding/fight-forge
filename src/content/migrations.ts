@@ -209,6 +209,8 @@ export const MIGRATIONS: MigrationTable = {
     if (!settings?.scoring) return pack
     return { ...pack, settings: { ...settings, scoring: { ...SCORING_V15, ...(settings.scoring as Json) } } }
   },
+  // v16: a model's `moveClips` and `weaponBone`, and a clip's `from`, are new and optional.
+  15: (pack) => pack,
 }
 
 export type MigrationResult = { ok: true; value: unknown } | { ok: false; message: string }
