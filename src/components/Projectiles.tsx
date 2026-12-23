@@ -118,6 +118,7 @@ export const Projectiles = ({ world, players, runtimes, enemyRefs, stageLength }
           damage: def.damage,
           reaction: def.reaction,
           hitSound: def.hitSound,
+          move: p.def,
           at: { x: p.x, y: p.y },
         })
         if (registerHit(p, targetName)) return end(p)

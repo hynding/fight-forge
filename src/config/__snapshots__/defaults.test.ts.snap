@@ -1617,7 +1617,7 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
   },
   "pickups": {
     "coin": {
-      "amount": 500,
+      "amount": 100,
       "color": "#ffdd33",
       "effect": "score",
       "size": 0.3,
@@ -1960,7 +1960,25 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
     "respawnInvulnerability": 2,
   },
   "scoring": {
+    "combo": {
+      "minHits": 3,
+      "perHit": 10,
+      "perMove": 50,
+      "window": 1.8,
+    },
     "enemyKill": 100,
+    "grade": {
+      "a": 72,
+      "b": 52,
+      "c": 32,
+      "defence": 45,
+      "s": 88,
+      "speed": 25,
+      "style": 30,
+      "targetCombo": 10,
+      "targetMoves": 7,
+    },
+    "noDamage": 2000,
   },
   "sounds": {
     "block": {

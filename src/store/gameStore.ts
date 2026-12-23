@@ -7,6 +7,7 @@ import { applyPickup, type PickupInstance } from '../sim/pickups'
 import type { PropInstance } from '../sim/props'
 import type { HeldWeapon } from '../sim/weapons'
 import type { Level } from '../sim/level'
+import { NO_COMBO, NO_STATS, addHit, comboBonus, gradeLevel, parTime, statsWithHit, type Combo, type GradeResult, type LevelStats } from '../sim/style'
 import { joinOutcome, type P2Controls } from '../sim/coop'
 
 
@@ -35,6 +36,11 @@ export interface PlayerState {
   /** This player's share of the score this run, and the enemies they defeated this level. */
   score: number
   kos: number
+  /** Hits landed in a row, and what the last combo paid (a new `id` each time). */
+  combo: Combo
+  comboPaid: { id: number; hits: number; points: number } | null
+  /** What they did this level, for its grade. Kept through lost lives and continues. */
+  stats: LevelStats
   /** What player 2 plays with (null for player 1, who has the keyboard, mouse and first pad). */
   controls: P2Controls | null
 }
@@ -52,6 +58,9 @@ export const freshPlayer = (slot: number, controls: P2Controls | null = null): P
     weapon: null,
     score: 0,
     kos: 0,
+    combo: NO_COMBO,
+    comboPaid: null,
+    stats: NO_STATS,
     controls,
   }
 }
@@ -66,6 +75,26 @@ const withPlayer = (players: PlayerState[], slot: number, f: (p: PlayerState) =>
     const patch = f(p)
     return patch ? { ...p, ...patch } : p
   })
+
+/** Ends a player's combo: its bonus goes to them (the caller adds it to the team score). */
+const payCombo = (p: PlayerState): { patch: Partial<PlayerState>; points: number } => {
+  if (p.combo.hits === 0) return { patch: {}, points: 0 }
+  const points = comboBonus(p.combo, getConfig().scoring.combo)
+  return {
+    patch: {
+      combo: NO_COMBO,
+      ...(points > 0 ? { score: p.score + points, comboPaid: { id: (p.comboPaid?.id ?? 0) + 1, hits: p.combo.hits, points } } : {}),
+    },
+    points,
+  }
+}
+
+/** How a finished level went: its grade, this level's own score, and the no-damage bonus in it. */
+export interface LevelResult extends GradeResult {
+  score: number
+  noDamage: number
+  bestCombo: number
+}
 
 type GameScreen = 'menu' | 'loading' | 'playing' | 'forge' | 'gallery'
 
@@ -86,6 +115,8 @@ export interface LevelProgress {
   bossIntro: boolean
   /** Seconds the last boss fight took, for the results. */
   bossTime: number | null
+  /** The grade and score; set when it's complete. */
+  result: LevelResult | null
 }
 
 export interface BossProgress {
@@ -108,12 +139,15 @@ const INITIAL_LEVEL_PROGRESS: LevelProgress = {
   boss: null,
   bossIntro: false,
   bossTime: null,
+  result: null,
 }
 
 interface GameState {
   /** Who's playing, by slot (player 1 first). */
   players: PlayerState[]
   score: number
+  /** The team score this level started with, so the level has its own. */
+  levelStartScore: number
   enemies: Enemy[]
   isGameOver: boolean
   isPaused: boolean
@@ -161,7 +195,12 @@ interface GameState {
 
   // Actions
   /** Damage to a player: at 0 health they lose a life; losing the last puts them out, and with every player out it's game over. */
-  damagePlayer: (slot: number, damage: number) => void
+  /** A hurt player's combo ends, unless the hit was guarded (`chip`). */
+  damagePlayer: (slot: number, damage: number, chip?: boolean) => void
+  /** Player `slot` landed a hit with `move` (a move or projectile id). */
+  landCombo: (slot: number, move: string) => void
+  /** The player's combo ran out: pay its bonus. */
+  endCombo: (slot: number) => void
   /** Pay health for a move: never below 1, and never a lost life. */
   spendHealth: (slot: number, amount: number) => void
   /** Fill a player's special meter (up to `rules.meter.max`). */
@@ -252,12 +291,15 @@ export interface PlaytestOrigin {
 export const isFrozen = (s: Pick<GameState, 'isPaused' | 'isGameOver' | 'levelProgress'> & { editing?: boolean }): boolean =>
   s.isPaused || !!s.editing || s.isGameOver || s.levelProgress.complete || s.levelProgress.bossIntro
 
+const FRESH_LEVEL_STATS = { kos: 0, combo: NO_COMBO, comboPaid: null, stats: NO_STATS }
+
 /** Everything a level starts with; the scene remounts on the new `gameId`. */
 const freshLevel = (state: GameState): Partial<GameState> => ({
   enemies: [],
   pickups: [],
   props: [],
-  players: state.players.map((p) => (p.weapon || p.kos ? { ...p, weapon: null, kos: 0 } : p)),
+  players: state.players.map((p) => ({ ...p, weapon: null, ...FRESH_LEVEL_STATS })),
+  levelStartScore: state.score,
   attackTokens: NO_POOLS,
   isGameOver: false,
   isPaused: false,
@@ -274,6 +316,7 @@ const credit = (players: PlayerState[], slot: number | undefined, points: number
 const freshRun = (state: GameState): Partial<GameState> => ({
   players: state.players.map((p) => freshPlayer(p.slot, p.controls)),
   score: 0,
+  levelStartScore: 0,
   continuesLeft: getConfig().rules.continues,
   runKos: 0,
 })
@@ -281,6 +324,7 @@ const freshRun = (state: GameState): Partial<GameState> => ({
 export const useGameStore = create<GameState>((set, get) => ({
   players: [freshPlayer(1)],
   score: 0,
+  levelStartScore: 0,
   enemies: [],
   isGameOver: false,
   isPaused: false,
@@ -332,19 +376,45 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ players: withPlayer(s.players, slot, () => ({ meter: Math.max(0, p.meter - amount) })) })
     return true
   },
-  damagePlayer: (slot, damage) =>
+  damagePlayer: (slot, damage, chip = false) =>
     set((state) => {
       if (state.isGameOver || state.levelProgress.complete) return {}
+      let score = state.score
       const players = withPlayer(state.players, slot, (p) => {
         if (p.lives <= 0) return null
         const health = Math.max(0, p.health - damage)
-        if (health > 0) return { health }
+        const combo = chip && health > 0 ? { patch: {}, points: 0 } : payCombo(p)
+        score += combo.points
+        const hurt = { ...combo.patch, stats: { ...p.stats, damageTaken: p.stats.damageTaken + (p.health - health) } }
+        if (health > 0) return { ...hurt, health }
         // Out of health: lose a life and respawn, or the player is out on the last one.
-        if (p.lives > 1) return { lives: p.lives - 1, health: p.maxHealth, respawnCount: p.respawnCount + 1 }
-        return { health: 0, lives: 0 }
+        if (p.lives > 1) return { ...hurt, lives: p.lives - 1, health: p.maxHealth, respawnCount: p.respawnCount + 1 }
+        return { ...hurt, health: 0, lives: 0 }
       })
       // Every player out: game over.
-      return players.every((p) => p.lives <= 0) ? { players, isGameOver: true } : { players }
+      return players.every((p) => p.lives <= 0) ? { players, score, isGameOver: true } : { players, score }
+    }),
+
+  landCombo: (slot, move) =>
+    set((state) => {
+      if (state.isGameOver || state.levelProgress.complete) return {}
+      return {
+        players: withPlayer(state.players, slot, (p) => {
+          const combo = addHit(p.combo, move)
+          return { combo, stats: statsWithHit(p.stats, combo, move) }
+        }),
+      }
+    }),
+
+  endCombo: (slot) =>
+    set((state) => {
+      let points = 0
+      const players = withPlayer(state.players, slot, (p) => {
+        const paid = payCombo(p)
+        points = paid.points
+        return paid.patch
+      })
+      return { players, score: state.score + points }
     }),
 
   healPlayer: (slot, amount) =>
@@ -479,7 +549,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         ? {
             ...freshLevel(state),
             levelIndex: state.levelIndex + 1,
-            players: state.players.map((p) => ({ ...p, health: p.maxHealth, weapon: null, kos: 0 })),
+            players: state.players.map((p) => ({ ...p, health: p.maxHealth, weapon: null, ...FRESH_LEVEL_STATS })),
           }
         : {}
     ),
@@ -572,18 +642,40 @@ export const useGameStore = create<GameState>((set, get) => ({
     set((state) => ({ levelProgress: { ...state.levelProgress, ...patch } })),
 
   completeLevel: (time) =>
-    set((state) =>
-      state.isGameOver
-        ? {}
-        : {
-            levelProgress: {
-              ...state.levelProgress,
-              complete: true,
-              goPrompt: false,
-              waveLabel: null,
-              time,
-            },
-            isPaused: false,
-          }
-    ),
+    set((state) => {
+      if (state.isGameOver) return {}
+      const config = getConfig()
+      const { scoring } = config
+      let score = state.score
+      let noDamage = 0
+      // Running combos pay out, and a clean level earns its bonus.
+      const players = state.players.map((p) => {
+        const combo = payCombo(p)
+        const bonus = p.lives > 0 && p.stats.damageTaken === 0 ? scoring.noDamage : 0
+        score += combo.points + bonus
+        noDamage += bonus
+        const paid = { ...p, ...combo.patch }
+        return { ...paid, score: paid.score + bonus }
+      })
+      const level = state.sandbox ?? getLevels()[state.levelIndex]
+      const par = level ? parTime(level, (t) => config.enemyTypes[t]?.maxHealth ?? 0, config.player.walkSpeed) : time
+      return {
+        players,
+        score,
+        levelProgress: {
+          ...state.levelProgress,
+          complete: true,
+          goPrompt: false,
+          waveLabel: null,
+          time,
+          result: {
+            ...gradeLevel(players, time, par, scoring.grade),
+            score: score - state.levelStartScore,
+            noDamage,
+            bestCombo: Math.max(0, ...players.map((p) => p.stats.bestCombo)),
+          },
+        },
+        isPaused: false,
+      }
+    }),
 }))

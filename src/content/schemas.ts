@@ -11,7 +11,7 @@ import { DIRECTIONS, MOVESET_ACTIONS, SITUATIONS } from '../sim/moveset'
 import { GAMEPAD_INPUTS, INPUT_ACTIONS, MOUSE_INPUTS, RAW_PAD_INPUT, type InputAction } from '../sim/input'
 
 /** The pack format version this build reads. Bump it with a migration (M2.3). */
-export const SCHEMA_VERSION = 14
+export const SCHEMA_VERSION = 15
 
 // ---------------------------------------------------------------- primitives
 
@@ -458,7 +458,29 @@ export const settingsSchema = z
         wallThickness: positive,
       })
       .strict(),
-    scoring: z.object({ enemyKill: nonNegative }).strict(),
+    scoring: z
+      .object({
+        enemyKill: nonNegative,
+        /** Hits landed close together without being hurt. */
+        combo: z.object({ window: positive, minHits: z.number().int().min(1), perHit: nonNegative, perMove: nonNegative }).strict(),
+        /** Points for finishing a level without taking damage. */
+        noDamage: nonNegative,
+        /** The points (out of 100) each part of a level's grade is worth, its style targets, and the points each grade needs. */
+        grade: z
+          .object({
+            defence: nonNegative,
+            style: nonNegative,
+            speed: nonNegative,
+            targetCombo: positive,
+            targetMoves: positive,
+            s: nonNegative,
+            a: nonNegative,
+            b: nonNegative,
+            c: nonNegative,
+          })
+          .strict(),
+      })
+      .strict(),
     rules: z
       .object({
         lives: z.number().int().min(1),
@@ -658,6 +680,8 @@ export const levelSchema = z
     theme: idSchema,
     /** Music that loops while the level plays. */
     music: idSchema.optional(),
+    /** Target time in seconds, for the grade; guessed from the level when left out. */
+    par: positive.optional(),
     segments: z.array(segmentSchema).min(1),
   })
   .strict()

@@ -33,6 +33,8 @@ export const SYSTEM_ORDER = {
   fallen: 320,
   /** The player collects pickups it stands on. */
   pickups: 350,
+  /** The combo clock (after combat and pickups, before the level can end). */
+  style: 380,
   /** Level script: triggers, waves, screen locks, goal (after combat, so kills count this step). */
   level: 400,
 } as const

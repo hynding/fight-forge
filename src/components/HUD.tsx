@@ -8,6 +8,8 @@ import { formatTime } from '../utils/format'
 import { sceneProbe } from '../sim/probe'
 import { FRAME_BUDGET_MS, type PerfSnapshot } from '../sim/perf'
 import { BossBar } from './BossBar'
+import { ComboCounter } from './ComboCounter'
+import { LevelResults } from './LevelResults'
 
 const ResultRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <tr>
@@ -271,6 +273,8 @@ export const HUD = ({ input }: { input: InputManager }) => {
       </div>
 
       <BossBar />
+      <ComboCounter slot={1} />
+      {two && <ComboCounter slot={2} />}
 
       {level.goPrompt && (
         <div
@@ -321,6 +325,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
           >
             {isGameOver ? 'GAME OVER' : sandbox ? 'SANDBOX CLEAR' : lastLevel ? 'ALL LEVELS CLEAR!' : 'LEVEL COMPLETE'}
           </h1>
+          {level.result && <LevelResults result={level.result} />}
           <table style={{ margin: '0 auto 30px', fontSize: '20px', borderSpacing: '24px 6px' }}>
             <tbody>
               {two && p2 && (

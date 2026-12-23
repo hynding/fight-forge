@@ -34,6 +34,8 @@ export interface LandedHit {
   damage: number
   reaction: HitReaction
   hitSound?: string
+  /** The move (or projectile) id, for combos. */
+  move: string
   /** Where the sparks go. */
   at: { x: number; y: number }
 }
@@ -105,8 +107,9 @@ export const landHit = (feel: FeelState, h: LandedHit): void => {
   if (byPlayer) store.gainMeter(slotOf(h.attacker), damage * meter.perDamageDealt)
   if (toPlayer) {
     store.gainMeter(slotOf(targetName), shown * meter.perDamageTaken)
-    if (shown > 0) store.damagePlayer(slotOf(targetName), shown)
+    if (shown > 0) store.damagePlayer(slotOf(targetName), shown, guarded)
   } else {
+    if (byPlayer) store.landCombo(slotOf(h.attacker), h.move)
     hurtEnemy(targetName, damage, t, { feel, target, dirX: h.dirX, knockback: h.reaction.knockback }, h.attacker)
   }
 }

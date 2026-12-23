@@ -32,6 +32,7 @@ import { Props } from './Props'
 import { sceneProbe } from '../sim/probe'
 import { duckMusic, playMusic, stopMusic } from '../audio/engine'
 import { ScenePhysics } from './ScenePhysics'
+import { StyleSystem } from './StyleSystem'
 import { Effects } from './Effects'
 import { FallenBodies } from './FallenBodies'
 import { InputManager } from '../input/InputManager'
@@ -166,6 +167,7 @@ export const GameScene = () => {
         <ModelBudgetContext.Provider value={modelBudget}>
         <SimLoopDriver>
         <InputSystem input={input} />
+        <StyleSystem />
         <CameraRig
           view={view}
           stageLength={STAGE_LENGTH}

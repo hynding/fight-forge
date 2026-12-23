@@ -6,7 +6,7 @@ import { getConfig, getLevels } from './active'
 import { writeBundle } from './bundle'
 import { bundleFromFolder } from './bundleFolder'
 import { DEFAULT_CONTENT } from './defaultContent'
-import { installBundle, loadActivePacks, packBundleBytes, removePack, setPackEnabled } from './library'
+import { contentKey, installBundle, loadActivePacks, packBundleBytes, removePack, setPackEnabled } from './library'
 
 const SAMPLE = join(__dirname, '../../content/samples/skeleton-remix')
 const sample = () => bundleFromFolder(SAMPLE, (p) => new Uint8Array(readFileSync(p)), (f) => readdirSync(f))
@@ -58,6 +58,17 @@ describe('pack library', () => {
     await installBundle(await tiny('extra', { version: '1.1.0', settings: { scoring: { enemyKill: 2 } } }))
     expect(useGameStore.getState().packs.map((p) => [p.id, p.version])).toEqual([['extra', '1.1.0']])
     expect(getConfig().scoring.enemyKill).toBe(2)
+  })
+
+  it('names the content being played: edits and toggles change it', async () => {
+    expect(contentKey()).toBe('default')
+    await installBundle(await tiny('extra', { settings: { scoring: { enemyKill: 1 } } }))
+    const first = contentKey()
+    expect(first).toMatch(/^default\+extra@1\.0\.0:/)
+    await installBundle(await tiny('extra', { settings: { scoring: { enemyKill: 2 } } }))
+    expect(contentKey()).not.toBe(first)
+    setPackEnabled('extra', false)
+    expect(contentKey()).toBe('default')
   })
 
   it('later packs win, in install order', async () => {

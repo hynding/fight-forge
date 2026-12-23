@@ -406,3 +406,48 @@ describe('two players', () => {
     expect(useGameStore.getState().players.map((p) => p.slot)).toEqual([1])
   })
 })
+
+describe('combos and grades', () => {
+  const S = DEFAULT_CONFIG.scoring
+  const combo = (...moves: string[]) => moves.forEach((m) => useGameStore.getState().landCombo(1, m))
+  const varied = 4 * S.combo.perHit + 3 * S.combo.perMove
+
+  it('pays a combo when it runs out, to the player and the team', () => {
+    combo('jab', 'jab2', 'hook', 'uppercut')
+    expect(p1().combo.hits).toBe(4)
+    useGameStore.getState().endCombo(1)
+    expect(p1()).toMatchObject({ combo: { hits: 0 }, score: varied, comboPaid: { id: 1, hits: 4, points: varied } })
+    expect(useGameStore.getState().score).toBe(varied)
+    expect(p1().stats.bestCombo).toBe(4)
+  })
+
+  it('ends the combo when the player is hurt, but not by a guarded hit', () => {
+    combo('jab', 'jab2', 'hook')
+    useGameStore.getState().damagePlayer(1, 2, true)
+    expect(p1().combo.hits).toBe(3)
+    useGameStore.getState().damagePlayer(1, 10)
+    expect(p1().combo.hits).toBe(0)
+    expect(p1().stats.damageTaken).toBe(12)
+    expect(useGameStore.getState().score).toBe(3 * S.combo.perHit + 2 * S.combo.perMove)
+  })
+
+  it('keeps counting damage through lost lives and continues', () => {
+    setP1({ lives: 1 })
+    useGameStore.getState().damagePlayer(1, 1000)
+    useGameStore.getState().continueGame()
+    useGameStore.getState().damagePlayer(1, 10)
+    expect(p1().stats.damageTaken).toBe(p1().maxHealth + 10)
+  })
+
+  it('grades a finished level on its own score, with the no-damage bonus', () => {
+    useGameStore.setState({ score: 5000, levelStartScore: 5000 })
+    useGameStore.getState().addScore(100, 1)
+    combo('jab', 'jab2', 'hook', 'uppercut')
+    useGameStore.getState().completeLevel(30)
+    const { result } = useGameStore.getState().levelProgress
+    expect(result).toMatchObject({ score: 100 + varied + S.noDamage, noDamage: S.noDamage, bestCombo: 4, defence: S.grade.defence, speed: S.grade.speed })
+    useGameStore.getState().nextLevel()
+    expect(useGameStore.getState().levelStartScore).toBe(5000 + 100 + varied + S.noDamage)
+    expect(p1()).toMatchObject({ stats: { damageTaken: 0, bestCombo: 0, moves: [] }, comboPaid: null })
+  })
+})

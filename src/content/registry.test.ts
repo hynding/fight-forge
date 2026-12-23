@@ -618,6 +618,11 @@ describe('key bindings', () => {
     expect(build(defaultPack(), old).settings.feel.ko).toEqual(DEFAULT_CONFIG.feel.ko)
   })
 
+  it('gives a v14 pack\'s scoring combos and grades, keeping its own points', () => {
+    const old = { ...addon({ settings: { scoring: { enemyKill: 7 } } }), schemaVersion: 14 }
+    expect(build(defaultPack(), old).settings.scoring).toEqual({ ...DEFAULT_CONFIG.scoring, enemyKill: 7 })
+  })
+
   it('loads a v10 pack unchanged (projectiles are new and optional)', () => {
     const old = { ...addon({ moves: { poke: clone(DEFAULT_CONFIG.moves.jab) } }), schemaVersion: 10 }
     expect(build(defaultPack(), old).moves.poke).toEqual(DEFAULT_CONFIG.moves.jab)
