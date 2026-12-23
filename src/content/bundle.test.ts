@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from './schemas'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { strToU8, unzipSync, zipSync } from 'fflate'
@@ -241,11 +242,11 @@ describe('bad bundles', () => {
   })
 
   it('rejects a pack from a newer schema version', async () => {
-    const zip = zipSync({ 'pack.json': strToU8(JSON.stringify(pack({ schemaVersion: 14 }))) })
+    const zip = zipSync({ 'pack.json': strToU8(JSON.stringify(pack({ schemaVersion: SCHEMA_VERSION + 1 }))) })
     expect((await errorsOf(readBundle(zip)))[0]).toEqual({
       pack: 'mini',
       path: 'schemaVersion',
-      message: 'made for schema version 14, but this build reads up to 13; update the game to load it',
+      message: `made for schema version ${SCHEMA_VERSION + 1}, but this build reads up to ${SCHEMA_VERSION}; update the game to load it`,
     })
   })
 })

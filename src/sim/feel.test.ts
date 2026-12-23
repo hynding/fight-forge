@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONFIG } from '../config/defaults'
-import { createFeel, feelBossKo, feelBusy, feelHit, slowFrame, hitStopFor, rumbleFor, shakeFor, shakeOffset, sparkDirections, stepFeel, type FeelSettings } from './feel'
+import { createFeel, feelBossKo, feelKo, feelBusy, feelHit, slowFrame, hitStopFor, rumbleFor, shakeFor, shakeOffset, sparkDirections, stepFeel, type FeelSettings } from './feel'
 
 const S: FeelSettings = DEFAULT_CONFIG.feel
 const off: FeelSettings = {
@@ -10,6 +10,7 @@ const off: FeelSettings = {
   dust: { ...S.dust, enabled: false },
   damageNumbers: { ...S.damageNumbers, enabled: false },
   rumble: { ...S.rumble, enabled: false },
+  ko: { ...S.ko, enabled: false },
   bossKo: { ...S.bossKo, enabled: false },
 }
 const hit = { at: { x: 1, y: 1, z: 0 }, feet: { x: 1, y: 0, z: 0 }, damage: 10, guarded: false, toPlayer: false, down: false }
@@ -101,5 +102,21 @@ describe('boss KO', () => {
     const f = createFeel()
     feelBossKo(f, off)
     expect(feelBusy(f)).toBe(false)
+  })
+})
+
+describe('knockout feel', () => {
+  const launch = { id: 'e', type: 'BASIC', color: '#00ff00', at: { x: 1, y: 1, z: 0 }, dirX: 1, knockback: { x: 0, y: 0 }, facing: -1, floorY: 1 }
+  it('holds, shakes and sends the body flying', () => {
+    const f = createFeel()
+    feelKo(f, S, launch)
+    expect(f.hold).toBe(S.ko.hitStop)
+    expect(f.shake).toBe(S.ko.shake)
+    expect(f.fallen).toHaveLength(1)
+  })
+  it('does nothing when off', () => {
+    const f = createFeel()
+    feelKo(f, off, launch)
+    expect(f).toEqual(createFeel())
   })
 })

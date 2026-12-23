@@ -107,7 +107,7 @@ export const landHit = (feel: FeelState, h: LandedHit): void => {
     store.gainMeter(slotOf(targetName), shown * meter.perDamageTaken)
     if (shown > 0) store.damagePlayer(slotOf(targetName), shown)
   } else {
-    hurtEnemy(targetName, damage, t, h.attacker)
+    hurtEnemy(targetName, damage, t, { feel, target, dirX: h.dirX, knockback: h.reaction.knockback }, h.attacker)
   }
 }
 

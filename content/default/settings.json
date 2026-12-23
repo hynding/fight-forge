@@ -220,6 +220,7 @@
     "dust": { "enabled": true, "color": "#b8aa94", "life": 0.45 },
     "damageNumbers": { "enabled": true, "color": "#ffffff", "playerColor": "#ff6060", "life": 0.7 },
     "rumble": { "enabled": true, "base": 0.25, "perDamage": 0.02, "max": 0.8, "duration": 0.15, "dealt": 0.4, "ko": 0.6 },
+    "ko": { "enabled": true, "launch": { "x": 6, "y": 5 }, "hitStop": 0.1, "shake": 0.14, "rest": 0.6, "fade": 0.5 },
     "bossKo": { "enabled": true, "hitStop": 0.5, "shake": 0.4, "slowMotion": 0.3, "duration": 1.5 }
   },
   "audio": {
@@ -229,6 +230,7 @@
     "ko": "ko",
     "pickup": "pickup",
     "clear": "clear",
-    "break": "crack"
+    "break": "crack",
+    "land": "thud"
   }
 }

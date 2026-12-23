@@ -15,6 +15,8 @@ interface FighterModelProps {
   runtime: FighterRuntime
   /** The fighter's name (for the model detail budget). */
   name?: string
+  /** Read every frame: 1 is solid, less fades it out (glTF models). */
+  opacity?: () => number
   /** Used by the procedural humanoid's walk cycle. */
   animationTimeRef: RefObject<number>
   isMovingRef: RefObject<boolean>
@@ -43,6 +45,7 @@ export const FighterModel = ({ model, ...props }: FighterModelProps) => {
           runtime={props.runtime}
           paused={frozenNow}
           name={props.name}
+          opacity={props.opacity}
         />
       </Suspense>
     </ModelErrorBoundary>
@@ -57,7 +60,7 @@ const Humanoid = ({
   emissiveIntensity,
   animationTimeRef,
   isMovingRef,
-}: Omit<FighterModelProps, 'model' | 'runtime' | 'name'> & { offset: [number, number, number] }) => (
+}: Omit<FighterModelProps, 'model' | 'runtime' | 'name' | 'opacity'> & { offset: [number, number, number] }) => (
   <group position={[offset[0] * scale, offset[1] * scale, offset[2] * scale]}>
     <HumanoidModel
       color={color}

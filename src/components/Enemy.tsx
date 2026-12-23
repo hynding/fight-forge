@@ -27,6 +27,9 @@ import { nearestPlayer } from '../sim/players'
 import { poolFor, tokenTarget } from '../sim/tokens'
 import { playerTargets, type ScenePlayers } from './scenePlayers'
 
+/** An enemy's attack is a warning: it flashes white. */
+const ATTACK_GLOW = { color: '#ffffff', intensity: 0.25, tint: true }
+
 // An armed enemy's attacks, worked out once per weapon definition.
 const armedCache = new WeakMap<WeaponDef, AttackDef[] | null>()
 const armedAttacksOf = (def: WeaponDef): AttackDef[] | null => {
@@ -291,7 +294,7 @@ export const Enemy = forwardRef<RapierRigidBody, EnemyProps>(
         model={def.model}
         colliderHalfExtents={def.colliderHalfExtents}
         color={stats.color}
-        attackingColor="#ffffff"
+        attackGlow={ATTACK_GLOW}
         health={health}
         isAttacking={isAttacking}
         getIntent={getIntent}

@@ -33,6 +33,7 @@ import { sceneProbe } from '../sim/probe'
 import { duckMusic, playMusic, stopMusic } from '../audio/engine'
 import { ScenePhysics } from './ScenePhysics'
 import { Effects } from './Effects'
+import { FallenBodies } from './FallenBodies'
 import { InputManager } from '../input/InputManager'
 import { ModelBudgetContext, useSimSystem } from '../sim/simContext'
 import { SYSTEM_ORDER } from '../sim/loop'
@@ -177,6 +178,8 @@ export const GameScene = () => {
           view={view}
           players={players}
           summons={summons}
+          runtimes={runtimes}
+          enemyRefs={enemyRefs.current}
         />
         <ScenePhysics gravity={config.physics.gravity} frozen={frozen}>
           <Stage length={STAGE_LENGTH} theme={THEME} />
@@ -222,6 +225,7 @@ export const GameScene = () => {
           <Pickups players={players} />
         </ScenePhysics>
         <Effects />
+        <FallenBodies stageLength={STAGE_LENGTH} />
         <HealthBars enemyRefs={enemyRefs.current} />
         <PerfMonitor fighters={() => runtimes.size} />
         <ModelBudgetDriver players={players} enemyRefs={enemyRefs.current} />

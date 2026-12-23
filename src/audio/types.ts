@@ -31,4 +31,6 @@ export interface AudioSettings {
   clear?: string
   /** A weapon breaks. */
   break?: string
+  /** A beaten enemy's body hits the floor. */
+  land?: string
 }

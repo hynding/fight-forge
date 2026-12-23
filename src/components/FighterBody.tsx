@@ -28,6 +28,8 @@ import {
 } from '../sim/fighter'
 
 const HURT_FLASH_MS = 200
+const HURT_GLOW = { color: '#ff0000', intensity: 0.5 }
+const NO_GLOW = { color: '#000000', intensity: 0 }
 
 interface FighterBodyProps {
   /** Unique per fighter; names its sim system. */
@@ -41,8 +43,9 @@ interface FighterBodyProps {
   /** Before `scale`; defaults to `body.colliderHalfExtents`. */
   colliderHalfExtents?: Vec3
   color: string
-  attackingColor: string
-  /** Flashes red when this drops. */
+  /** The glow while attacking: its colour, and whether the whole body takes it (an enemy's warning). */
+  attackGlow: { color: string; intensity: number; tint?: boolean }
+  /** Flashes red when this drops; nothing else is red. */
   health: number
   /** Drives the attack tint only. */
   isAttacking: boolean
@@ -78,7 +81,7 @@ export const FighterBody = forwardRef<RapierRigidBody, FighterBodyProps>(
       model,
       colliderHalfExtents = getConfig().body.colliderHalfExtents,
       color,
-      attackingColor,
+      attackGlow,
       health,
       isAttacking,
       getIntent,
@@ -251,8 +254,8 @@ export const FighterBody = forwardRef<RapierRigidBody, FighterBodyProps>(
       mesh.scale.set(hb.halfX * 2 * scale, hb.halfY * 2 * scale, hb.halfZ * 2 * scale)
     })
 
-    const tint = isHurt ? '#ff0000' : isAttacking ? attackingColor : color
-    const glowing = isHurt || isAttacking
+    const tint = isHurt ? '#ff0000' : isAttacking && attackGlow.tint ? attackGlow.color : color
+    const glow = isHurt ? HURT_GLOW : isAttacking ? attackGlow : NO_GLOW
 
     return (
       <RigidBody
@@ -269,8 +272,8 @@ export const FighterBody = forwardRef<RapierRigidBody, FighterBodyProps>(
           <FighterModel
             model={model}
             color={tint}
-            emissive={glowing ? '#ff0000' : '#000000'}
-            emissiveIntensity={glowing ? 0.5 : 0}
+            emissive={glow.color}
+            emissiveIntensity={glow.intensity}
             scale={scale}
             runtime={runtime}
             name={name}

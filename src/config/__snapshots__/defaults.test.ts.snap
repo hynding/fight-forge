@@ -70,6 +70,7 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
     "hit": "punch",
     "hurt": "hurt",
     "ko": "ko",
+    "land": "thud",
     "pickup": "pickup",
   },
   "body": {
@@ -524,6 +525,17 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "enabled": true,
       "max": 0.12,
       "perDamage": 0.004,
+    },
+    "ko": {
+      "enabled": true,
+      "fade": 0.5,
+      "hitStop": 0.1,
+      "launch": {
+        "x": 6,
+        "y": 5,
+      },
+      "rest": 0.6,
+      "shake": 0.14,
     },
     "rumble": {
       "base": 0.25,
@@ -1521,7 +1533,7 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
         "name": "Punch",
         "speed": 1.5,
       },
-      "damage": 20,
+      "damage": 24,
       "hitSound": "heavy",
       "hitbox": {
         "forward": 0.8,
@@ -2022,6 +2034,14 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "kind": "synth",
       "volume": 0.6,
       "wave": "sawtooth",
+    },
+    "thud": {
+      "duration": 0.18,
+      "freq": 260,
+      "freqEnd": 60,
+      "kind": "synth",
+      "volume": 0.6,
+      "wave": "noise",
     },
     "whoosh": {
       "duration": 0.09,

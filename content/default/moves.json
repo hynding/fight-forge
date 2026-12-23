@@ -92,7 +92,7 @@
     "startup": 0.12,
     "active": 0.1,
     "recovery": 0.35,
-    "damage": 20,
+    "damage": 24,
     "hitbox": {
       "forward": 0.8,
       "up": 0.5,
