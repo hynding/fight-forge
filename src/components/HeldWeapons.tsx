@@ -6,9 +6,12 @@ import { getConfig } from '../content/active'
 import { movePhase } from '../sim/moves'
 import type { FighterRuntime } from '../sim/fighter'
 import type { ProjectileShape } from '../sim/projectiles'
+import { weaponHands } from './weaponHands'
 import { fighterBody, type ScenePlayers } from './scenePlayers'
 
 const CAPACITY = 48
+/** How far along a hand weapon (of its length, from the middle) it is gripped. */
+const GRIP = 0.35
 const SHAPES: ProjectileShape[] = ['box', 'cylinder', 'sphere']
 
 interface Props {
@@ -19,8 +22,8 @@ interface Props {
 
 /**
  * The weapons in fighters' hands, drawn as one instanced mesh per shape: a
- * hand weapon at the front of the body, tipped forward (swung down during a
- * move's active frames); an overhead one above the head. Visual only.
+ * hand weapon in the model's own hand if it names the bone, else at the front
+ * of the body, tipped forward (swung down during a move's active frames); an overhead one above the head. Visual only.
  */
 export const HeldWeapons = ({ players, runtimes, enemyRefs }: Props) => {
   const meshes = useRef<Record<ProjectileShape, InstancedMesh | null>>({ box: null, cylinder: null, sphere: null })
@@ -42,6 +45,10 @@ export const HeldWeapons = ({ players, runtimes, enemyRefs }: Props) => {
         tmp.p.set(t.x, t.y + rt.hurtbox.y + h / 2 * (def.model.shape === 'cylinder' ? 1 : 0.5), t.z)
         // Lying across the shoulders, its long side along the depth.
         tmp.q.setFromEuler(tmp.e.set(Math.PI / 2, 0, 0))
+      } else if (weaponHands.has(rt)) {
+        // Gripped near one end, following the hand.
+        weaponHands.get(rt)!.matrixWorld.decompose(tmp.p, tmp.q, tmp.s)
+        tmp.p.add(tmp.s.set(0, h * GRIP, 0).applyQuaternion(tmp.q))
       } else {
         const move = rt.move.move ? config.moves[rt.move.move] : undefined
         const swinging = !!move && movePhase(move, rt.move.time) === 'active'

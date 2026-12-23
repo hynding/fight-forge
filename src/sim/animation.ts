@@ -4,8 +4,8 @@
 
 import type { FighterStateName } from './fighter'
 
-/** A clip name, or a name with a playback speed multiplier. */
-export type ClipRef = string | { name: string; speed?: number }
+/** A clip name, or a name with a playback speed multiplier and where in the clip to start (seconds, to skip a slow windup). */
+export type ClipRef = string | { name: string; speed?: number; from?: number }
 
 /** Fighter state to clip. Missing states fall back (see `STATE_FALLBACK`). */
 export type ClipMap = Partial<Record<FighterStateName, ClipRef>>
@@ -39,7 +39,14 @@ export interface ResolvedClip {
   name: string
   speed: number
   loop: boolean
+  /** Seconds into the clip to start at. */
+  from: number
 }
+
+const resolved = (ref: ClipRef, loop: boolean): ResolvedClip =>
+  typeof ref === 'string' ? { name: ref, speed: 1, loop, from: 0 } : { name: ref.name, speed: ref.speed ?? 1, loop, from: ref.from ?? 0 }
+
+const clipName = (ref: ClipRef) => (typeof ref === 'string' ? ref : ref.name)
 
 /**
  * The clip to play for `state`, following fallbacks until a mapped clip that
@@ -57,13 +64,9 @@ export const resolveClip = (
     seen.add(s)
     const ref = clips[s]
     if (ref !== undefined) {
-      const name = typeof ref === 'string' ? ref : ref.name
-      const speed = typeof ref === 'string' ? 1 : (ref.speed ?? 1)
-      if (available.has(name)) {
-        // Looping follows the state whose clip was found: an attack that falls
-        // back to the idle clip loops it like idle.
-        return { name, speed, loop: !ONE_SHOT_STATES.has(s) }
-      }
+      // Looping follows the state whose clip was found: an attack that falls
+      // back to the idle clip loops it like idle.
+      if (available.has(clipName(ref))) return resolved(ref, !ONE_SHOT_STATES.has(s))
     }
     s = STATE_FALLBACK[s]
   }
@@ -72,18 +75,19 @@ export const resolveClip = (
 
 /**
  * Like `resolveClip`, but an attack plays its move's own clip (once) when the
- * model has it, so each move in a combo can look different.
+ * model has it, so each move in a combo can look different. The model's own clip
+ * for the move (`moveClips`) wins over the move's.
  */
 export const resolveFighterClip = (
   state: FighterStateName,
-  moveClip: ClipRef | undefined,
+  /** Best first: the model's clip for the move, then the move's own. */
+  moveClips: readonly (ClipRef | undefined)[],
   clips: ClipMap,
   available: ReadonlySet<string>
 ): ResolvedClip | null => {
-  if (state === 'attack' && moveClip !== undefined) {
-    const name = typeof moveClip === 'string' ? moveClip : moveClip.name
-    const speed = typeof moveClip === 'string' ? 1 : (moveClip.speed ?? 1)
-    if (available.has(name)) return { name, speed, loop: false }
+  if (state === 'attack') {
+    const own = moveClips.find((c) => c !== undefined && available.has(clipName(c)))
+    if (own !== undefined) return resolved(own, false)
   }
   return resolveClip(state, clips, available)
 }

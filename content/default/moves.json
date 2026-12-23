@@ -694,7 +694,7 @@
     "recovery": 0.3,
     "damage": 15,
     "hitbox": {
-      "forward": 1.0,
+      "forward": 1,
       "up": 0.2,
       "halfX": 0.6,
       "halfY": 0.4,
@@ -802,6 +802,34 @@
       "from": [
         0.6,
         1.1
+      ]
+    }
+  },
+  "boltThrow": {
+    "sound": "whoosh",
+    "startup": 0.45,
+    "active": 0.1,
+    "recovery": 0.55,
+    "damage": 0,
+    "hitbox": {
+      "forward": 0.6,
+      "up": 0.3,
+      "halfX": 0.2,
+      "halfY": 0.2,
+      "halfZ": 0.2
+    },
+    "reaction": {
+      "hitstun": 0,
+      "knockback": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "projectile": {
+      "id": "bolt",
+      "from": [
+        0.7,
+        0.3
       ]
     }
   }

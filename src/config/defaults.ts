@@ -1,5 +1,5 @@
 import type { Moveset } from '../sim/moveset'
-import type { ClipMap } from '../sim/animation'
+import type { ClipMap, ClipRef } from '../sim/animation'
 import type { MoveSet } from '../sim/moves'
 import type { ReactionConfig } from '../sim/reactions'
 import type { ActionsConfig } from '../sim/defense'
@@ -47,6 +47,10 @@ export type ModelRef =
       tintMaterials: string[]
       /** Fighter state to animation clip. */
       clips: ClipMap
+      /** Move id to animation clip; wins over the move's own `clip`, which may name another model's. */
+      moveClips?: Record<string, ClipRef>
+      /** The bone a weapon in hand is held at, its length along the bone's Y; without it, weapons ride in front of the body. */
+      weaponBone?: string
     }
 
 export interface EnemyTypeDef {

@@ -237,6 +237,13 @@ describe('bad packs: shape', () => {
     expect(paths(errorsOf(p)).sort()).toEqual(['enemyTypes.BASIC.model.kind', 'enemyTypes.FAST.model.clips.taunt'])
   })
 
+  it("rejects a model's clip for an unknown move", () => {
+    const p = base()
+    const types = p.enemyTypes as Record<string, Record<string, Record<string, unknown>>>
+    types.FAST.model.moveClips = { rushPunch: { name: 'Lunge', from: 0.2 }, nope: 'Wave' }
+    expect(paths(errorsOf(p))).toEqual(['enemyTypes.FAST.model.moveClips.nope'])
+  })
+
   it('checks level structure', () => {
     const p = base()
     const level = (p.levels as Record<string, unknown>[])[0] as { segments: Record<string, unknown>[] }
