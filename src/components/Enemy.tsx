@@ -15,7 +15,7 @@ import {
 import { interruptMove, startMove, stepMoveRunner } from '../sim/moves'
 import { attackRangeAt, createBrawlerMemory, enemyIntent, type BrawlerConfig, type BrawlerContext } from '../sim/controllers'
 import { createFighterRuntime, idleIntent, isBusy, type FighterRuntime, type Vec2 } from '../sim/fighter'
-import { halfWidthAt, stageBounds, type StageView } from '../sim/stage'
+import { halfWidthAt, screenBounds, stageBounds, type StageView } from '../sim/stage'
 import { attacksOf, farAttackReady, pickAttack, seededRandom, startCooldown, stepCooldowns, type AttackCooldowns } from '../sim/attacks'
 import { bossPhaseIndex, createPoiseState, phaseStats, stepPoise, transitionPush, type SummonRequest } from '../sim/boss'
 import { applyHit, isInvulnerable } from '../sim/reactions'
@@ -25,7 +25,12 @@ import { armedAttacks, holdWeapon, type WeaponDef } from '../sim/weapons'
 import type { AttackDef } from '../sim/attacks'
 import { nearestPlayer } from '../sim/players'
 import { poolFor, tokenTarget } from '../sim/tokens'
+import type { Obstacle } from '../sim/avoid'
+import { propBox } from '../sim/props'
 import { playerTargets, type ScenePlayers } from './scenePlayers'
+
+/** Props further along the stage than this aren't in an enemy's way. */
+const OBSTACLE_RANGE = 15
 
 /** An enemy's attack is a warning: it flashes white. */
 const ATTACK_GLOW = { color: '#ffffff', intensity: 0.25, tint: true }
@@ -169,6 +174,18 @@ export const Enemy = forwardRef<RapierRigidBody, EnemyProps>(
         others.push({ x: o.x, z: o.z })
       })
 
+      // The solid props near it that it can't walk over.
+      const floorTop = config.stage.floorThickness / 2
+      const obstacles: Obstacle[] = []
+      for (const p of useGameStore.getState().props) {
+        const pd = config.props[p.prop]
+        if (!pd?.solid || Math.abs(p.x - self.x) > OBSTACLE_RANGE) continue
+        const b = propBox(p, pd, floorTop)
+        // Overhead: it walks under.
+        if (b.center.y - b.half.y > self.y + runtime.hurtbox.y) continue
+        obstacles.push({ x: b.center.x, z: b.center.z, halfX: b.half.x, halfZ: b.half.z })
+      }
+
       const { holders } = poolFor(pools, target.id)
       const ctx: BrawlerContext = {
         self: { x: self.x, z: self.z },
@@ -178,6 +195,8 @@ export const Enemy = forwardRef<RapierRigidBody, EnemyProps>(
         tokensTaken: !ownSlot && holders.length >= config.rules.maxSimultaneousAttackers && !holders.includes(id),
         // Off screen (walking in, or left behind by the camera): come and fight.
         forceEngage: Math.abs(self.x - view.cameraX) > halfWidthAt(view, self.z),
+        avoid: { obstacles, radius: runtime.hurtbox.x, minZ: config.stage.depthBand[0], maxZ: config.stage.depthBand[1] },
+        screen: screenBounds(view, config.stage.depthBand, config.camera.edgeMargin, self.z),
         farAttack: farAttackReady(currentAttacks(), cooldownsNow().current),
       }
       if (transitionLeft.current > 0) {

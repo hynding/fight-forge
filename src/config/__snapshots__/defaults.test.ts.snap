@@ -34,6 +34,13 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "reach": 1.5,
       "standOff": 0.8,
     },
+    "conductor": {
+      "approach": "beside",
+      "attackFrom": "any",
+      "farReach": 9,
+      "reach": 1.9,
+      "standOff": 1.7,
+    },
     "flanker": {
       "approach": "behind",
       "attackFrom": "behind",
@@ -200,6 +207,300 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "scale": 1,
       "speed": 2,
       "weapon": "pipe",
+    },
+    "CLANK": {
+      "aggression": 1.5,
+      "ai": "brawler",
+      "armor": 0.4,
+      "attacks": [
+        {
+          "move": "clankSwing",
+          "range": "near",
+          "weight": 3,
+        },
+        {
+          "cooldown": 5,
+          "move": "clankStomp",
+          "range": "near",
+          "weight": 1,
+        },
+      ],
+      "boss": {
+        "phases": [
+          {
+            "attacks": [
+              {
+                "move": "clankSwing",
+                "range": "near",
+                "weight": 2,
+              },
+              {
+                "cooldown": 3,
+                "move": "clankStomp",
+                "range": "near",
+                "weight": 1,
+              },
+              {
+                "cooldown": 3,
+                "move": "rushPunch",
+                "range": "far",
+                "weight": 2,
+              },
+            ],
+            "below": 0.5,
+            "color": "#e07a3a",
+            "speed": 2.6,
+            "taunt": "clang",
+          },
+        ],
+        "poise": {
+          "hits": 2,
+          "window": 2,
+        },
+        "subtitle": "Scrapyard bouncer",
+        "title": "CLANK",
+        "transition": {
+          "duration": 0.8,
+          "push": 6,
+          "radius": 4,
+        },
+      },
+      "color": "#b87333",
+      "drop": {
+        "chance": 1,
+        "pickup": "food",
+      },
+      "grabbable": false,
+      "maxHealth": 220,
+      "model": {
+        "clips": {
+          "attack": "Punch",
+          "dead": "Death",
+          "getup": {
+            "name": "Standing",
+            "speed": 1,
+          },
+          "idle": "Idle",
+          "jump": "Jump",
+          "knockdown": "Death",
+          "run": "Running",
+          "walk": "Walking",
+        },
+        "kind": "gltf",
+        "offset": [
+          0,
+          -1,
+          0,
+        ],
+        "rotationY": 3.141592653589793,
+        "scale": 0.4,
+        "tintMaterials": [
+          "Main",
+        ],
+        "url": "/models/robot-expressive.glb",
+      },
+      "scale": 1.5,
+      "speed": 1.8,
+    },
+    "CONDUCTOR": {
+      "aggression": 2,
+      "ai": "conductor",
+      "armor": 0.4,
+      "attacks": [
+        {
+          "cooldown": 3.5,
+          "move": "slagLance",
+          "range": "far",
+          "weight": 2,
+        },
+        {
+          "cooldown": 5,
+          "move": "emberLob",
+          "range": "far",
+          "weight": 2,
+        },
+        {
+          "move": "staffSweep",
+          "range": "near",
+          "weight": 2,
+        },
+      ],
+      "boss": {
+        "phases": [
+          {
+            "attacks": [
+              {
+                "cooldown": 3,
+                "move": "slagLance",
+                "range": "far",
+                "weight": 2,
+              },
+              {
+                "cooldown": 4,
+                "move": "emberLob",
+                "range": "far",
+                "weight": 2,
+              },
+              {
+                "move": "staffSweep",
+                "range": "near",
+                "weight": 2,
+              },
+              {
+                "cooldown": 6,
+                "move": "furnaceBurst",
+                "range": "near",
+                "weight": 1,
+              },
+            ],
+            "below": 0.65,
+            "speed": 2.6,
+            "summon": {
+              "enemies": [
+                {
+                  "from": "left",
+                  "type": "FLANKER",
+                },
+                {
+                  "delay": 1,
+                  "from": "right",
+                  "type": "FAST",
+                },
+              ],
+            },
+            "taunt": "roar",
+          },
+          {
+            "ai": "brawler",
+            "armor": 0.8,
+            "attacks": [
+              {
+                "move": "staffSweep",
+                "range": "near",
+                "weight": 3,
+              },
+              {
+                "cooldown": 4,
+                "move": "furnaceBurst",
+                "range": "near",
+                "weight": 2,
+              },
+              {
+                "cooldown": 3,
+                "move": "slagLance",
+                "range": "far",
+                "weight": 2,
+              },
+              {
+                "cooldown": 4,
+                "move": "emberLob",
+                "range": "far",
+                "weight": 1,
+              },
+            ],
+            "below": 0.3,
+            "color": "#ffb090",
+            "speed": 3.2,
+            "summon": {
+              "enemies": [
+                {
+                  "from": "right",
+                  "type": "THROWER",
+                },
+              ],
+            },
+            "taunt": "roar",
+          },
+        ],
+        "poise": {
+          "hits": 4,
+          "window": 2,
+        },
+        "subtitle": "Keeper of the furnace",
+        "title": "THE CONDUCTOR",
+        "transition": {
+          "duration": 1,
+          "push": 8,
+          "radius": 5,
+        },
+      },
+      "color": "#ffffff",
+      "drop": {
+        "chance": 1,
+        "pickup": "feast",
+      },
+      "grabbable": false,
+      "maxHealth": 540,
+      "model": {
+        "clips": {
+          "attack": "2H_Melee_Attack_Slice",
+          "block": "Blocking",
+          "dead": {
+            "name": "Death_A",
+            "speed": 1.4,
+          },
+          "dodge": {
+            "name": "Dodge_Left",
+            "speed": 1.3,
+          },
+          "getup": {
+            "from": 1.1,
+            "name": "Lie_StandUp",
+            "speed": 2.8,
+          },
+          "hitstun": {
+            "name": "Hit_A",
+            "speed": 1.5,
+          },
+          "idle": "Idle",
+          "jump": {
+            "from": 0.2,
+            "name": "Jump_Full_Short",
+            "speed": 1.4,
+          },
+          "knockdown": {
+            "name": "Death_A",
+            "speed": 1.4,
+          },
+          "run": "Running_A",
+          "walk": "Walking_B",
+        },
+        "kind": "gltf",
+        "moveClips": {
+          "emberLob": {
+            "from": 0.3,
+            "name": "Throw",
+            "speed": 0.78,
+          },
+          "furnaceBurst": {
+            "from": 0.26,
+            "name": "2H_Melee_Attack_Chop",
+            "speed": 0.7,
+          },
+          "slagLance": {
+            "name": "Spellcast_Shoot",
+            "speed": 0.7,
+          },
+          "staffSweep": {
+            "from": 0.08,
+            "name": "2H_Melee_Attack_Slice",
+            "speed": 0.82,
+          },
+        },
+        "offset": [
+          0,
+          -1,
+          0,
+        ],
+        "rotationY": 3.141592653589793,
+        "scale": 0.85,
+        "tintMaterials": [
+          "mage_texture",
+        ],
+        "url": "/models/conductor.glb",
+      },
+      "scale": 1.5,
+      "speed": 2.2,
     },
     "FAST": {
       "aggression": 1.2,
@@ -719,6 +1020,446 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "life": 0.25,
     },
   },
+  "hazards": {
+    "craneCrate": {
+      "damage": 15,
+      "hitSound": "heavy",
+      "kind": "drop",
+      "parts": [
+        {
+          "at": [
+            0,
+            0.7,
+            0,
+          ],
+          "color": "#a8703a",
+          "shape": "box",
+          "size": [
+            1.5,
+            1.4,
+            1.5,
+          ],
+        },
+        {
+          "at": [
+            0,
+            0.2,
+            0,
+          ],
+          "color": "#6d4522",
+          "shape": "box",
+          "size": [
+            1.56,
+            0.18,
+            1.56,
+          ],
+        },
+        {
+          "at": [
+            0,
+            1.2,
+            0,
+          ],
+          "color": "#6d4522",
+          "shape": "box",
+          "size": [
+            1.56,
+            0.18,
+            1.56,
+          ],
+        },
+        {
+          "at": [
+            0,
+            5.9,
+            0,
+          ],
+          "color": "#30343c",
+          "shape": "cylinder",
+          "size": [
+            0.06,
+            9,
+            0.06,
+          ],
+        },
+      ],
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 4,
+          "y": 4,
+        },
+        "knockdown": true,
+      },
+      "size": [
+        1.5,
+        1.4,
+        1.5,
+      ],
+      "sound": "crash",
+      "speed": 16,
+      "warnSound": "klaxon",
+      "warning": 1.1,
+    },
+    "slag": {
+      "damage": 13,
+      "hitSound": "heavy",
+      "kind": "drop",
+      "parts": [
+        {
+          "at": [
+            0,
+            0.6,
+            0,
+          ],
+          "color": "#ff7a1a",
+          "glow": true,
+          "shape": "sphere",
+          "size": [
+            1.2,
+            1.2,
+            1.2,
+          ],
+        },
+        {
+          "at": [
+            0.1,
+            1.2,
+            0,
+          ],
+          "color": "#ffc040",
+          "glow": true,
+          "shape": "sphere",
+          "size": [
+            0.8,
+            0.8,
+            0.8,
+          ],
+        },
+        {
+          "at": [
+            0,
+            1.9,
+            0.1,
+          ],
+          "color": "#ffe080",
+          "glow": true,
+          "shape": "sphere",
+          "size": [
+            0.4,
+            0.4,
+            0.4,
+          ],
+        },
+      ],
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 4,
+          "y": 4,
+        },
+        "knockdown": true,
+      },
+      "size": [
+        1.6,
+        0.9,
+        1.6,
+      ],
+      "sound": "crash",
+      "speed": 15,
+      "warnSound": "sizzle",
+      "warning": 1,
+    },
+    "trolley": {
+      "damage": 13,
+      "hitSound": "heavy",
+      "kind": "sweep",
+      "parts": [
+        {
+          "at": [
+            0,
+            0.5,
+            0,
+          ],
+          "color": "#5a5048",
+          "shape": "box",
+          "size": [
+            2.1,
+            0.5,
+            1.2,
+          ],
+        },
+        {
+          "at": [
+            0,
+            0.76,
+            0,
+          ],
+          "color": "#ff8a2a",
+          "glow": true,
+          "shape": "box",
+          "size": [
+            1.8,
+            0.2,
+            1,
+          ],
+        },
+        {
+          "at": [
+            -0.7,
+            0.18,
+            -0.5,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.36,
+            0.36,
+            0.36,
+          ],
+        },
+        {
+          "at": [
+            -0.7,
+            0.18,
+            0.5,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.36,
+            0.36,
+            0.36,
+          ],
+        },
+        {
+          "at": [
+            0.7,
+            0.18,
+            -0.5,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.36,
+            0.36,
+            0.36,
+          ],
+        },
+        {
+          "at": [
+            0.7,
+            0.18,
+            0.5,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.36,
+            0.36,
+            0.36,
+          ],
+        },
+      ],
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 6,
+          "y": 4,
+        },
+        "knockdown": true,
+      },
+      "size": [
+        2.1,
+        0.8,
+        1.3,
+      ],
+      "sound": "engine",
+      "speed": 11,
+      "warnSound": "clang",
+      "warning": 1.2,
+    },
+    "truck": {
+      "damage": 18,
+      "hitSound": "heavy",
+      "kind": "sweep",
+      "parts": [
+        {
+          "at": [
+            -0.7,
+            1.25,
+            0,
+          ],
+          "color": "#d8d4c4",
+          "shape": "box",
+          "size": [
+            2.9,
+            1.7,
+            1.7,
+          ],
+        },
+        {
+          "at": [
+            1.5,
+            1,
+            0,
+          ],
+          "color": "#b8432f",
+          "shape": "box",
+          "size": [
+            1.3,
+            1.3,
+            1.6,
+          ],
+        },
+        {
+          "at": [
+            2.17,
+            1.3,
+            0,
+          ],
+          "color": "#26303c",
+          "shape": "box",
+          "size": [
+            0.06,
+            0.5,
+            1.3,
+          ],
+        },
+        {
+          "at": [
+            1.65,
+            1.3,
+            0,
+          ],
+          "color": "#26303c",
+          "shape": "box",
+          "size": [
+            0.7,
+            0.45,
+            1.62,
+          ],
+        },
+        {
+          "at": [
+            0,
+            0.4,
+            0,
+          ],
+          "color": "#22242a",
+          "shape": "box",
+          "size": [
+            4.4,
+            0.25,
+            1.5,
+          ],
+        },
+        {
+          "at": [
+            2.14,
+            0.62,
+            -0.5,
+          ],
+          "color": "#fff2b0",
+          "glow": true,
+          "shape": "sphere",
+          "size": [
+            0.24,
+            0.24,
+            0.24,
+          ],
+        },
+        {
+          "at": [
+            2.14,
+            0.62,
+            0.5,
+          ],
+          "color": "#fff2b0",
+          "glow": true,
+          "shape": "sphere",
+          "size": [
+            0.24,
+            0.24,
+            0.24,
+          ],
+        },
+        {
+          "at": [
+            -1.5,
+            0.35,
+            -0.7,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.7,
+            0.7,
+            0.7,
+          ],
+        },
+        {
+          "at": [
+            -1.5,
+            0.35,
+            0.7,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.7,
+            0.7,
+            0.7,
+          ],
+        },
+        {
+          "at": [
+            1.45,
+            0.35,
+            -0.7,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.7,
+            0.7,
+            0.7,
+          ],
+        },
+        {
+          "at": [
+            1.45,
+            0.35,
+            0.7,
+          ],
+          "color": "#17181c",
+          "shape": "sphere",
+          "size": [
+            0.7,
+            0.7,
+            0.7,
+          ],
+        },
+      ],
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 9,
+          "y": 5,
+        },
+        "knockdown": true,
+      },
+      "size": [
+        4.4,
+        2.2,
+        1.7,
+      ],
+      "sound": "engine",
+      "speed": 17,
+      "warnSound": "horn",
+      "warning": 1.5,
+    },
+  },
   "input": {
     "actions": {
       "block": {
@@ -1071,6 +1812,59 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "sound": "whoosh",
       "startup": 0.45,
     },
+    "clankStomp": {
+      "active": 0.15,
+      "clip": {
+        "name": "Jump",
+        "speed": 1.1,
+      },
+      "damage": 16,
+      "hitSound": "heavy",
+      "hitbox": {
+        "forward": 0,
+        "halfX": 1.5,
+        "halfY": 0.8,
+        "halfZ": 0.8,
+        "up": 0,
+      },
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 5,
+          "y": 5,
+        },
+        "knockdown": true,
+      },
+      "recovery": 0.85,
+      "sound": "crash",
+      "startup": 0.75,
+    },
+    "clankSwing": {
+      "active": 0.15,
+      "clip": {
+        "name": "Punch",
+        "speed": 0.8,
+      },
+      "damage": 13,
+      "hitSound": "clang",
+      "hitbox": {
+        "forward": 0.9,
+        "halfX": 0.75,
+        "halfY": 0.6,
+        "halfZ": 0.5,
+        "up": 0.2,
+      },
+      "reaction": {
+        "hitstun": 0.4,
+        "knockback": {
+          "x": 4,
+          "y": 0,
+        },
+      },
+      "recovery": 0.55,
+      "sound": "whoosh",
+      "startup": 0.5,
+    },
     "dashPunch": {
       "active": 0.15,
       "clip": {
@@ -1099,6 +1893,34 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "sound": "whoosh",
       "startup": 0.1,
     },
+    "emberLob": {
+      "active": 0.1,
+      "damage": 0,
+      "hitbox": {
+        "forward": 0.8,
+        "halfX": 0.3,
+        "halfY": 0.3,
+        "halfZ": 0.3,
+        "up": 0.6,
+      },
+      "projectile": {
+        "from": [
+          0.8,
+          0.6,
+        ],
+        "id": "ember",
+      },
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 0,
+          "y": 0,
+        },
+      },
+      "recovery": 0.55,
+      "sound": "whoosh",
+      "startup": 0.55,
+    },
     "enemyPunch": {
       "active": 0.1,
       "clip": {
@@ -1123,6 +1945,29 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "recovery": 0.4,
       "sound": "whoosh",
       "startup": 0.4,
+    },
+    "furnaceBurst": {
+      "active": 0.2,
+      "damage": 20,
+      "hitSound": "heavy",
+      "hitbox": {
+        "forward": 0,
+        "halfX": 1.8,
+        "halfY": 0.8,
+        "halfZ": 0.9,
+        "up": 0,
+      },
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 7,
+          "y": 5,
+        },
+        "knockdown": true,
+      },
+      "recovery": 0.8,
+      "sound": "crash",
+      "startup": 0.75,
     },
     "grabKnee": {
       "active": 0.08,
@@ -1649,6 +2494,56 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "sound": "heavy",
       "startup": 0.15,
     },
+    "slagLance": {
+      "active": 0.1,
+      "damage": 0,
+      "hitbox": {
+        "forward": 0.8,
+        "halfX": 0.3,
+        "halfY": 0.3,
+        "halfZ": 0.3,
+        "up": 0.2,
+      },
+      "projectile": {
+        "from": [
+          0.9,
+          0.1,
+        ],
+        "id": "lance",
+      },
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 0,
+          "y": 0,
+        },
+      },
+      "recovery": 0.5,
+      "sound": "whoosh",
+      "startup": 0.5,
+    },
+    "staffSweep": {
+      "active": 0.15,
+      "damage": 16,
+      "hitSound": "heavy",
+      "hitbox": {
+        "forward": 1,
+        "halfX": 0.9,
+        "halfY": 0.6,
+        "halfZ": 0.6,
+        "up": 0.2,
+      },
+      "reaction": {
+        "hitstun": 0.4,
+        "knockback": {
+          "x": 6,
+          "y": 0,
+        },
+      },
+      "recovery": 0.5,
+      "sound": "whoosh",
+      "startup": 0.4,
+    },
     "throwBack": {
       "active": 0.05,
       "clip": {
@@ -1789,6 +2684,40 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
           "notes": "D4 - - - F4 - - - A4 - - - G4 - F4 - E4 - - - C4 - - - D4 - - - - - - -",
           "volume": 0.5,
           "wave": "sine",
+        },
+      ],
+      "volume": 0.35,
+    },
+    "foundry": {
+      "kind": "pattern",
+      "tempo": 120,
+      "tracks": [
+        {
+          "notes": "C2 . C2 . D#2 . C2 C2 . C2 . F2 . D#2 . . C2 . C2 . D#2 . C2 C2 . G2 . F2 . D#2 . D2",
+          "volume": 0.28,
+          "wave": "sawtooth",
+        },
+        {
+          "notes": "C4 - - - D#4 - - - G4 - F4 - D#4 - - - C4 - - - A#3 - - - C4 - D4 - D#4 - D4 -",
+          "volume": 0.18,
+          "wave": "square",
+        },
+      ],
+      "volume": 0.35,
+    },
+    "furnace": {
+      "kind": "pattern",
+      "tempo": 146,
+      "tracks": [
+        {
+          "notes": "C2 C2 C2 . D#2 . C2 . F2 F2 F2 . G2 . F2 . C2 C2 C2 . D#2 . C2 . G#2 . G2 . F2 . D2 .",
+          "volume": 0.3,
+          "wave": "sawtooth",
+        },
+        {
+          "notes": "G4 - - - G#4 - G4 - F4 - - - D#4 - - - C5 - - - A#4 - G#4 - G4 - F4 - D4 - - -",
+          "volume": 0.2,
+          "wave": "square",
         },
       ],
       "volume": 0.35,
@@ -2110,6 +3039,35 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "speed": 9,
       "spin": 0,
     },
+    "ember": {
+      "color": "#ff8a2a",
+      "damage": 13,
+      "gravity": 13,
+      "hitSound": "heavy",
+      "hitbox": {
+        "halfX": 0.4,
+        "halfY": 0.4,
+        "halfZ": 0.45,
+      },
+      "lifetime": 2.5,
+      "lift": 5,
+      "reaction": {
+        "hitstun": 0,
+        "knockback": {
+          "x": 3,
+          "y": 4,
+        },
+        "knockdown": true,
+      },
+      "shape": "sphere",
+      "size": [
+        0.7,
+        0.7,
+        0.7,
+      ],
+      "speed": 7,
+      "spin": 0,
+    },
     "knife": {
       "color": "#c0c8d0",
       "damage": 8,
@@ -2136,6 +3094,34 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
         0.12,
       ],
       "speed": 11,
+      "spin": 0,
+    },
+    "lance": {
+      "color": "#ffd060",
+      "damage": 10,
+      "gravity": 0,
+      "hitSound": "punch",
+      "hitbox": {
+        "halfX": 0.6,
+        "halfY": 0.25,
+        "halfZ": 0.35,
+      },
+      "lifetime": 1,
+      "lift": 0,
+      "reaction": {
+        "hitstun": 0.35,
+        "knockback": {
+          "x": 2,
+          "y": 0,
+        },
+      },
+      "shape": "box",
+      "size": [
+        1.3,
+        0.18,
+        0.18,
+      ],
+      "speed": 13,
       "spin": 0,
     },
     "pipeSpin": {
@@ -2336,6 +3322,14 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "volume": 0.4,
       "wave": "triangle",
     },
+    "clang": {
+      "duration": 0.22,
+      "freq": 880,
+      "freqEnd": 420,
+      "kind": "synth",
+      "volume": 0.55,
+      "wave": "triangle",
+    },
     "clear": {
       "duration": 0.6,
       "freq": 523,
@@ -2352,6 +3346,22 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "volume": 0.6,
       "wave": "noise",
     },
+    "crash": {
+      "duration": 0.4,
+      "freq": 500,
+      "freqEnd": 60,
+      "kind": "synth",
+      "volume": 0.7,
+      "wave": "noise",
+    },
+    "engine": {
+      "duration": 1,
+      "freq": 70,
+      "freqEnd": 45,
+      "kind": "synth",
+      "volume": 0.5,
+      "wave": "sawtooth",
+    },
     "heavy": {
       "duration": 0.2,
       "freq": 140,
@@ -2360,12 +3370,28 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "volume": 0.6,
       "wave": "sawtooth",
     },
+    "horn": {
+      "duration": 0.55,
+      "freq": 311,
+      "freqEnd": 294,
+      "kind": "synth",
+      "volume": 0.35,
+      "wave": "square",
+    },
     "hurt": {
       "duration": 0.16,
       "freq": 320,
       "freqEnd": 120,
       "kind": "synth",
       "volume": 0.45,
+      "wave": "sawtooth",
+    },
+    "klaxon": {
+      "duration": 0.35,
+      "freq": 440,
+      "freqEnd": 620,
+      "kind": "synth",
+      "volume": 0.3,
       "wave": "sawtooth",
     },
     "ko": {
@@ -2399,6 +3425,14 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
       "kind": "synth",
       "volume": 0.6,
       "wave": "sawtooth",
+    },
+    "sizzle": {
+      "duration": 0.45,
+      "freq": 4200,
+      "freqEnd": 1800,
+      "kind": "synth",
+      "volume": 0.35,
+      "wave": "noise",
     },
     "thud": {
       "duration": 0.18,
@@ -2525,6 +3559,54 @@ exports[`DEFAULT_CONFIG > matches the snapshot (update it deliberately when retu
         "accent": "#b03a2e",
         "color": "#5d6b78",
         "pillar": "#44525e",
+      },
+    },
+    "foundry": {
+      "backdrop": [
+        {
+          "color": "#8a4428",
+          "distance": 8,
+          "height": 12,
+          "kind": "skyline",
+          "parallax": 0.35,
+          "seed": 31,
+        },
+        {
+          "color": "#d0602a",
+          "distance": 24,
+          "height": 4,
+          "kind": "band",
+          "parallax": 0.65,
+          "seed": 7,
+        },
+      ],
+      "fog": {
+        "color": "#7a3a24",
+        "far": 70,
+        "near": 26,
+      },
+      "ground": {
+        "color": "#5f534e",
+        "laneEdge": "#e08a3a",
+        "tile": "#6f615a",
+      },
+      "lighting": {
+        "ambient": 0.8,
+        "hemisphere": {
+          "ground": "#3a2020",
+          "intensity": 0.55,
+          "sky": "#ff9a5a",
+        },
+        "sun": {
+          "color": "#ffdcb8",
+          "intensity": 1.5,
+        },
+      },
+      "sky": "#6b3020",
+      "wall": {
+        "accent": "#ff7a2a",
+        "color": "#8a6456",
+        "pillar": "#5e4540",
       },
     },
   },

@@ -33,5 +33,12 @@
     "standOff": 3.5,
     "attackFrom": "any",
     "farReach": 8
+  },
+  "conductor": {
+    "approach": "beside",
+    "reach": 1.9,
+    "standOff": 1.7,
+    "attackFrom": "any",
+    "farReach": 9
   }
 }

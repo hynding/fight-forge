@@ -204,6 +204,37 @@ describe('far attacks', () => {
     expect(enemyIntent({ ...ctx({ x: spot, z: 0 }), farAttack: true }, fighting(), AI, THROWER, SIM_STEP).attack).toBe(true)
   })
 
+  it('keeps a thrower on the screen, where the player can reach it', () => {
+    const THROWER = DEFAULT_CONFIG.ai.thrower
+    const screen = { minX: -10, maxX: 2 }
+    expect(approachSpot({ ...ctx({ x: 5, z: 0 }), screen }, THROWER).x).toBe(2)
+    expect(approachSpot({ ...ctx({ x: -5, z: 0 }), screen }, THROWER).x).toBeCloseTo(-THROWER.reach * THROWER.standOff)
+    // A brawler goes where the player is, seen or not.
+    expect(approachSpot({ ...ctx({ x: 5, z: 0 }), screen: { minX: -10, maxX: 0 } }, BRAWLER).x).toBeGreaterThan(0)
+  })
+
+  it('comes in before attacking when it stands past where the player can go', () => {
+    const screen = { minX: -10, maxX: 0 }
+    const out = enemyIntent({ ...ctx({ x: 1.4, z: 0 }), screen }, fighting(), AI, BRAWLER, SIM_STEP)
+    expect(out.attack).toBe(false)
+    expect(out.move.x).toBeCloseTo(-1)
+    expect(enemyIntent({ ...ctx({ x: 0.9, z: 0 }), screen }, fighting(), AI, BRAWLER, SIM_STEP).attack).toBe(true)
+  })
+
+  it('walks round a prop in its way, and never attacks through one', () => {
+    const crate = { x: 2, z: 0, halfX: 0.5, halfZ: 0.5 }
+    const avoid = { obstacles: [crate], radius: 0.25, minZ: -3, maxZ: 3 }
+    // The crate is beside the target on this side, so the other side's spot is the one to take.
+    const near = { ...ctx({ x: 2.8, z: 0 }), target: { x: 1.4, z: 0 }, avoid }
+    expect(inAttackPosition(near, AI, BRAWLER)).toBe(false)
+    expect(approachSpot(near, BRAWLER).x).toBeLessThan(1.4)
+    const i = enemyIntent(near, fighting(), AI, BRAWLER, SIM_STEP)
+    expect(i.attack).toBe(false)
+    expect(Math.abs(i.move.z)).toBeGreaterThan(0.5)
+    // With the way clear it goes straight.
+    expect(enemyIntent({ ...ctx({ x: 6, z: 2 }), target: { x: 0, z: 2 }, avoid }, fighting(), AI, BRAWLER, SIM_STEP).move.z).toBeCloseTo(0)
+  })
+
   it('tells near from far, and an archetype without farReach has no far band', () => {
     expect(attackRangeAt(ctx({ x: 1, z: 0 }), AI, BRAWLER)).toBe('near')
     expect(attackRangeAt(ctx({ x: 4, z: 0 }), AI, BRAWLER)).toBe('far')

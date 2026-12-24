@@ -152,6 +152,7 @@ export type NewObject =
   | { kind: 'wave'; enemyType: string }
   | { kind: 'goal' }
   | { kind: 'boss'; enemy: string }
+  | { kind: 'hazard'; hazard: string }
   | { kind: 'item'; pickup: string; depth?: number }
   | { kind: 'prop'; prop: string; depth?: number }
 
@@ -171,6 +172,8 @@ export const addObject = (level: Level, x: number, what: NewObject): { level: Le
       return push('triggers', { kind: 'goal', at } satisfies Trigger, 'trigger')
     case 'boss':
       return push('triggers', { kind: 'boss', at, enemy: what.enemy, from: 'right', intro: true } satisfies Trigger, 'trigger')
+    case 'hazard':
+      return push('triggers', { kind: 'hazard', at, hazard: what.hazard, every: 5, delay: 2 } satisfies Trigger, 'trigger')
     case 'item':
       return push('items', { at, pickup: what.pickup, depth: snapDepth(what.depth ?? 0.5) } satisfies LevelItem, 'item')
     case 'prop':

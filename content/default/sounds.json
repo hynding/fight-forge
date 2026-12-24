@@ -79,5 +79,60 @@
     "duration": 0.25,
     "volume": 0.6
   },
-  "thud": { "kind": "synth", "wave": "noise", "freq": 260, "freqEnd": 60, "duration": 0.18, "volume": 0.6 }
+  "thud": {
+    "kind": "synth",
+    "wave": "noise",
+    "freq": 260,
+    "freqEnd": 60,
+    "duration": 0.18,
+    "volume": 0.6
+  },
+  "horn": {
+    "kind": "synth",
+    "wave": "square",
+    "freq": 311,
+    "freqEnd": 294,
+    "duration": 0.55,
+    "volume": 0.35
+  },
+  "klaxon": {
+    "kind": "synth",
+    "wave": "sawtooth",
+    "freq": 440,
+    "freqEnd": 620,
+    "duration": 0.35,
+    "volume": 0.3
+  },
+  "engine": {
+    "kind": "synth",
+    "wave": "sawtooth",
+    "freq": 70,
+    "freqEnd": 45,
+    "duration": 1,
+    "volume": 0.5
+  },
+  "crash": {
+    "kind": "synth",
+    "wave": "noise",
+    "freq": 500,
+    "freqEnd": 60,
+    "duration": 0.4,
+    "volume": 0.7
+  },
+  "clang": {
+    "kind": "synth",
+    "wave": "triangle",
+    "freq": 880,
+    "freqEnd": 420,
+    "duration": 0.22,
+    "volume": 0.55
+  },
+  "sizzle": {
+    "kind": "synth",
+    "wave": "noise",
+    "freq": 4200,
+    "freqEnd": 1800,
+    "duration": 0.45,
+    "volume": 0.35
+  }
 }

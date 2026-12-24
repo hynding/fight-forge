@@ -355,11 +355,24 @@ describe('bad packs: references', () => {
     const level = (p.levels as Record<string, unknown>[])[1] as { segments: { triggers: Record<string, unknown>[] }[] }
     const last = level.segments[level.segments.length - 1]
     last.triggers = last.triggers.map((t) => (t.kind === 'boss' ? { ...t, enemy: 'HEAVY', music: 'opera' } : t))
+    const ti = last.triggers.findIndex((t) => t.kind === 'boss')
     level.segments[0].triggers.push({ kind: 'boss', at: 1, enemy: 'KRAKEN', from: 'right' })
     expect(errorsOf(p).map((e) => `${e.path}: ${e.message}`).sort()).toEqual([
       `levels.level-2.segments[0].triggers[${level.segments[0].triggers.length - 1}].enemy: unknown enemyType "KRAKEN"`,
-      `levels.level-2.segments[${level.segments.length - 1}].triggers[1].enemy: "HEAVY" isn't a boss (it has no boss block)`,
-      `levels.level-2.segments[${level.segments.length - 1}].triggers[1].music: unknown music "opera"`,
+      `levels.level-2.segments[${level.segments.length - 1}].triggers[${ti}].enemy: "HEAVY" isn't a boss (it has no boss block)`,
+      `levels.level-2.segments[${level.segments.length - 1}].triggers[${ti}].music: unknown music "opera"`,
+    ])
+  })
+
+  it('checks hazards and their triggers', () => {
+    const p = base()
+    const hazards = p.hazards as Record<string, Record<string, unknown>>
+    hazards.truck.warnSound = 'yodel'
+    const level = (p.levels as Record<string, unknown>[])[0] as { segments: { triggers: Record<string, unknown>[] }[] }
+    level.segments[0].triggers = [{ kind: 'hazard', at: 1, hazard: 'meteor', every: 3 }]
+    expect(errorsOf(p).map((e) => `${e.path}: ${e.message}`).sort()).toEqual([
+      'hazards.truck.warnSound: unknown sound "yodel"',
+      'levels.level-1.segments[0].triggers[0].hazard: unknown hazard "meteor"',
     ])
   })
 
@@ -705,10 +718,10 @@ describe('key bindings', () => {
 })
 
 describe('themes and props', () => {
-  it('ships two distinct themes, used by the two default levels', () => {
+  it('ships a theme for each default level', () => {
     const reg = build(defaultPack())
-    expect(reg.ids('theme').sort()).toEqual(['default', 'docks'])
-    expect(reg.levels.map((l) => l.theme)).toEqual(['default', 'docks'])
+    expect(reg.ids('theme').sort()).toEqual(['default', 'docks', 'foundry'])
+    expect(reg.levels.map((l) => l.theme)).toEqual(['default', 'docks', 'foundry'])
     expect(reg.themes.default.sky).not.toBe(reg.themes.docks.sky)
     expect(reg.ids('prop')).toEqual(expect.arrayContaining(['crate', 'barrel', 'wall', 'platform']))
   })

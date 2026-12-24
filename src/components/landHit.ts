@@ -36,6 +36,8 @@ export interface LandedHit {
   hitSound?: string
   /** The move (or projectile) id, for combos. */
   move: string
+  /** Guarding doesn't help (a truck). */
+  unblockable?: boolean
   /** Where the sparks go. */
   at: { x: number; y: number }
 }
@@ -57,7 +59,7 @@ export const landHit = (feel: FeelState, h: LandedHit): void => {
   const audio = config.audio
   const toPlayer = isPlayerId(targetName)
   const byPlayer = isPlayerId(h.attacker)
-  const guarded = target.blocking && facesAttacker(target.facing.x, t.x, h.fromX)
+  const guarded = !h.unblockable && target.blocking && facesAttacker(target.facing.x, t.x, h.fromX)
   if (guarded) playSound(audio.block)
   else playSound(toPlayer ? (audio.hurt ?? h.hitSound ?? audio.hit) : (h.hitSound ?? audio.hit))
   if (guarded) {

@@ -1,4 +1,5 @@
 import type { Moveset } from '../sim/moveset'
+import type { HazardDef } from '../sim/hazards'
 import type { ClipMap, ClipRef } from '../sim/animation'
 import type { MoveSet } from '../sim/moves'
 import type { ReactionConfig } from '../sim/reactions'
@@ -276,6 +277,8 @@ export interface GameConfig {
   projectiles: Record<string, ProjectileDef>
   /** Things fighters pick up and fight with (pipes, knives, barrels) by id. */
   weapons: Record<string, WeaponDef>
+  /** What the stage itself throws at the fighters: trucks, falling crates. */
+  hazards: Record<string, HazardDef>
   /** Hit-stop, screen shake, sparks, dust and damage numbers. */
   feel: FeelSettings
   /** Which sound plays for each game event. */
