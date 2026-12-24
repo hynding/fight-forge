@@ -148,7 +148,7 @@ describe('content tree', () => {
     const added = addNode(json, 'levels', nodeValue(json, find(json, 'levels/level-1')))
     expect(added.key).toBe('levels/new-level#1')
     expect(validatePack(added.json)).toEqual([])
-    expect(buildTree(added.json).filter((n) => n.group === 'levels').map((n) => n.status)).toEqual(['inherited', 'override', 'own'])
+    expect(buildTree(added.json).filter((n) => n.group === 'levels').map((n) => n.status)).toEqual(['inherited', 'override', 'inherited', 'own'])
   })
 
   it('adds a new record with a free id', () => {

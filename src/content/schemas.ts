@@ -11,7 +11,7 @@ import { DIRECTIONS, MOVESET_ACTIONS, SITUATIONS } from '../sim/moveset'
 import { GAMEPAD_INPUTS, INPUT_ACTIONS, MOUSE_INPUTS, RAW_PAD_INPUT, type InputAction } from '../sim/input'
 
 /** The pack format version this build reads. Bump it with a migration (M2.3). */
-export const SCHEMA_VERSION = 16
+export const SCHEMA_VERSION = 17
 
 // ---------------------------------------------------------------- primitives
 
@@ -221,6 +221,32 @@ export const projectileSchema = z
     pierce: z.number().int().nonnegative().optional(),
     hitSound: idSchema.optional(),
     spin: finite.optional(),
+  })
+  .strict()
+
+/** A sweep across the lane or a drop from above; see src/sim/hazards.ts. */
+export const hazardSchema = z
+  .object({
+    kind: z.enum(['sweep', 'drop']),
+    size: z.tuple([positive, positive, positive]),
+    parts: z.array(
+      z
+        .object({
+          shape: z.enum(['box', 'cylinder', 'sphere']),
+          size: z.tuple([positive, positive, positive]),
+          at: vec3,
+          color,
+          glow: z.boolean().optional(),
+        })
+        .strict()
+    ),
+    warning: positive,
+    speed: positive,
+    damage: nonNegative,
+    reaction: hitReactionSchema,
+    warnSound: idSchema.optional(),
+    sound: idSchema.optional(),
+    hitSound: idSchema.optional(),
   })
   .strict()
 
@@ -664,6 +690,19 @@ export const triggerSchema = z.discriminatedUnion('kind', [
       endsLevel: z.boolean().optional(),
     })
     .strict(),
+  z
+    .object({
+      kind: z.literal('hazard'),
+      at: nonNegative,
+      hazard: idSchema,
+      every: positive,
+      delay: nonNegative.optional(),
+      count: z.number().int().positive().optional(),
+      from: z.enum(['right', 'left', 'both']).optional(),
+      aim: z.enum(['anywhere', 'players']).optional(),
+      depths: z.array(fraction).optional(),
+    })
+    .strict(),
 ])
 
 export const levelItemSchema = z.object({ at: nonNegative, pickup: idSchema, depth: fraction.optional() }).strict()
@@ -719,6 +758,7 @@ export const packSchema = z
     moves: z.record(idSchema, moveSchema).default({}),
     projectiles: z.record(idSchema, projectileSchema).default({}),
     weapons: z.record(idSchema, weaponSchema).default({}),
+    hazards: z.record(idSchema, hazardSchema).default({}),
     ai: z.record(idSchema, aiBehaviorSchema).default({}),
     enemyTypes: z.record(idSchema, enemyTypeSchema).default({}),
     pickups: z.record(idSchema, pickupSchema).default({}),
@@ -738,6 +778,7 @@ export type ModelRefDef = z.infer<typeof modelRefSchema>
 export type MoveDefData = z.infer<typeof moveSchema>
 export type ProjectileDefData = z.infer<typeof projectileSchema>
 export type WeaponDefData = z.infer<typeof weaponSchema>
+export type HazardDefData = z.infer<typeof hazardSchema>
 export type AiBehaviorDef = z.infer<typeof aiBehaviorSchema>
 export type PickupDefData = z.infer<typeof pickupSchema>
 export type EnemyTypeData = z.infer<typeof enemyTypeSchema>

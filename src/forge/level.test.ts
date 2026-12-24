@@ -112,3 +112,13 @@ describe('forge level editing', () => {
     expect(levelFrom(level(), 2, 3)).toEqual(level())
   })
 })
+
+describe('hazards in the editor', () => {
+  it('adds one as a trigger where the cursor is, and moves it like a fight', () => {
+    const level = { id: 'l', name: 'L', theme: 'default', segments: [{ length: 20, triggers: [] }, { length: 20, triggers: [] }] }
+    const added = addObject(level, 12, { kind: 'hazard', hazard: 'truck' })
+    expect(getObject(added.level, added.ref)).toMatchObject({ kind: 'hazard', at: 12, hazard: 'truck' })
+    const moved = moveObject(added.level, added.ref, 25)
+    expect(moved.level.segments[1].triggers[0]).toMatchObject({ kind: 'hazard', at: 5 })
+  })
+})

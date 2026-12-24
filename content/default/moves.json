@@ -832,5 +832,159 @@
         0.3
       ]
     }
+  },
+  "clankSwing": {
+    "sound": "whoosh",
+    "hitSound": "clang",
+    "startup": 0.5,
+    "active": 0.15,
+    "recovery": 0.55,
+    "damage": 13,
+    "hitbox": {
+      "forward": 0.9,
+      "up": 0.2,
+      "halfX": 0.75,
+      "halfY": 0.6,
+      "halfZ": 0.5
+    },
+    "reaction": {
+      "hitstun": 0.4,
+      "knockback": {
+        "x": 4,
+        "y": 0
+      }
+    },
+    "clip": {
+      "name": "Punch",
+      "speed": 0.8
+    }
+  },
+  "clankStomp": {
+    "sound": "crash",
+    "hitSound": "heavy",
+    "startup": 0.75,
+    "active": 0.15,
+    "recovery": 0.85,
+    "damage": 16,
+    "hitbox": {
+      "forward": 0,
+      "up": 0,
+      "halfX": 1.5,
+      "halfY": 0.8,
+      "halfZ": 0.8
+    },
+    "reaction": {
+      "hitstun": 0,
+      "knockback": {
+        "x": 5,
+        "y": 5
+      },
+      "knockdown": true
+    },
+    "clip": {
+      "name": "Jump",
+      "speed": 1.1
+    }
+  },
+  "staffSweep": {
+    "sound": "whoosh",
+    "hitSound": "heavy",
+    "startup": 0.4,
+    "active": 0.15,
+    "recovery": 0.5,
+    "damage": 16,
+    "hitbox": {
+      "forward": 1,
+      "up": 0.2,
+      "halfX": 0.9,
+      "halfY": 0.6,
+      "halfZ": 0.6
+    },
+    "reaction": {
+      "hitstun": 0.4,
+      "knockback": {
+        "x": 6,
+        "y": 0
+      }
+    }
+  },
+  "emberLob": {
+    "sound": "whoosh",
+    "startup": 0.55,
+    "active": 0.1,
+    "recovery": 0.55,
+    "damage": 0,
+    "hitbox": {
+      "forward": 0.8,
+      "up": 0.6,
+      "halfX": 0.3,
+      "halfY": 0.3,
+      "halfZ": 0.3
+    },
+    "reaction": {
+      "hitstun": 0,
+      "knockback": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "projectile": {
+      "id": "ember",
+      "from": [
+        0.8,
+        0.6
+      ]
+    }
+  },
+  "slagLance": {
+    "sound": "whoosh",
+    "startup": 0.5,
+    "active": 0.1,
+    "recovery": 0.5,
+    "damage": 0,
+    "hitbox": {
+      "forward": 0.8,
+      "up": 0.2,
+      "halfX": 0.3,
+      "halfY": 0.3,
+      "halfZ": 0.3
+    },
+    "reaction": {
+      "hitstun": 0,
+      "knockback": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "projectile": {
+      "id": "lance",
+      "from": [
+        0.9,
+        0.1
+      ]
+    }
+  },
+  "furnaceBurst": {
+    "sound": "crash",
+    "hitSound": "heavy",
+    "startup": 0.75,
+    "active": 0.2,
+    "recovery": 0.8,
+    "damage": 20,
+    "hitbox": {
+      "forward": 0,
+      "up": 0,
+      "halfX": 1.8,
+      "halfY": 0.8,
+      "halfZ": 0.9
+    },
+    "reaction": {
+      "hitstun": 0,
+      "knockback": {
+        "x": 7,
+        "y": 5
+      },
+      "knockdown": true
+    }
   }
 }

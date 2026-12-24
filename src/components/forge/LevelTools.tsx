@@ -77,6 +77,8 @@ export const LevelTools = ({ pack, node, save, onError, invalid, errors }: Props
   const bossTypes = Object.keys(enemyTypes).filter((id) => !!(enemyTypes[id] as Json | undefined)?.boss)
   const [bossTypePick, setBossType] = useState('')
   const bossType = bossTypes.includes(bossTypePick) ? bossTypePick : (bossTypes[0] ?? '')
+  const hazards = Object.keys(merged('hazards'))
+  const [hazard, setHazard] = useState(hazards[0] ?? '')
   const [pickup, setPickup] = useState(Object.keys(pickups)[0] ?? '')
   const [prop, setProp] = useState(Object.keys(props)[0] ?? '')
   const startSandbox = useGameStore((s) => s.startSandbox)
@@ -167,6 +169,10 @@ export const LevelTools = ({ pack, node, save, onError, invalid, errors }: Props
           + Boss
         </button>
         {bossTypes.length > 0 && <IdSelect label="Boss enemy" ids={bossTypes} value={bossType} onChange={setBossType} />}
+        <button style={ui.button} disabled={hazards.length === 0} title="Trucks, falling crates: put it where a fight starts and it lasts until the fight is won" onClick={() => add({ kind: 'hazard', hazard })}>
+          + Hazard
+        </button>
+        {hazards.length > 0 && <IdSelect label="Hazard kind" ids={hazards} value={hazard} onChange={setHazard} />}
         <button style={ui.button} title="Cut the segment under the cursor in two" onClick={() => setLevel(splitSegment(level, cursor))}>
           Split segment
         </button>
@@ -243,18 +249,20 @@ export const LevelTools = ({ pack, node, save, onError, invalid, errors }: Props
             const testId = `${o.ref.kind}-${refPath(o.ref).filter((p) => typeof p === 'number').join('-')}`
             if (o.ref.kind === 'trigger') {
               const t = value as unknown as Trigger
-              const color = t.kind === 'goal' ? '#40d070' : t.kind === 'boss' ? '#ff40c0' : t.lock ? '#ff6060' : '#d9b44a'
+              const color = t.kind === 'goal' ? '#40d070' : t.kind === 'boss' ? '#ff40c0' : t.kind === 'hazard' ? '#ffb020' : t.lock ? '#ff6060' : '#d9b44a'
               const label =
                 t.kind === 'goal'
                   ? 'GOAL'
                   : t.kind === 'boss'
                     ? `👑 ${t.enemy}`
-                    : `${t.lock ? '🔒' : '⚔'} ${t.waves.reduce((n, w) => n + w.enemies.length, 0)}${t.waves.length > 1 ? ` in ${t.waves.length} waves` : ''}`
+                    : t.kind === 'hazard'
+                      ? `⚠ ${t.hazard}`
+                      : `${t.lock ? '🔒' : '⚔'} ${t.waves.reduce((n, w) => n + w.enemies.length, 0)}${t.waves.length > 1 ? ` in ${t.waves.length} waves` : ''}`
               return (
                 <g key={key} data-testid={testId} style={{ cursor: 'ew-resize' }} onPointerDown={begin(o.ref, o.x)}>
                   <rect x={sx(o.x) - 7} y={RULER} width={14} height={laneH} fill="transparent" />
                   <line x1={sx(o.x)} x2={sx(o.x)} y1={RULER} y2={RULER + laneH} stroke={color} strokeWidth={on ? 3 : 2} />
-                  <text x={sx(o.x) + 4} y={RULER + 11} fill={color} fontSize="10" fontWeight={on ? 'bold' : undefined}>
+                  <text x={sx(o.x) + 4} y={RULER + (t.kind === 'hazard' ? 24 : 11)} fill={color} fontSize="10" fontWeight={on ? 'bold' : undefined}>
                     {label}
                   </text>
                 </g>
@@ -325,7 +333,7 @@ export const LevelTools = ({ pack, node, save, onError, invalid, errors }: Props
       </div>
       <div style={{ color: '#667', marginTop: '3px' }}>
         Seen from above: left to right is the stage, the top is the back wall. Click to set the cursor, drag to move, drag a segment's end to resize it.
-        Fights: 🔒 holds the screen until cleared. 👑 is a boss fight. 🗡 is a weapon on the floor, ⤒ a prop the player can lift.
+        Fights: 🔒 holds the screen until cleared. 👑 is a boss fight. ⚠ is a hazard, which lasts until the fight around it is won. 🗡 is a weapon on the floor, ⤒ a prop the player can lift.
       </div>
 
       {sel && selected !== undefined && (
@@ -338,6 +346,7 @@ export const LevelTools = ({ pack, node, save, onError, invalid, errors }: Props
           errors={errors}
           enemyTypes={Object.keys(enemyTypes)}
           bossTypes={bossTypes}
+          hazards={hazards}
           pickups={Object.keys(pickups)}
           props={Object.keys(props)}
           onSelect={setSel}
@@ -380,6 +389,7 @@ const Selection = ({
   errors,
   enemyTypes,
   bossTypes,
+  hazards,
   pickups,
   props,
   onSelect,
@@ -393,6 +403,7 @@ const Selection = ({
   errors: ReadonlyMap<string, string[]>
   enemyTypes: string[]
   bossTypes: string[]
+  hazards: string[]
   pickups: string[]
   props: string[]
   onSelect: (ref: LevelRef) => void
@@ -432,6 +443,9 @@ const Selection = ({
         </label>
       </>
     )
+  } else if (sel.kind === 'trigger' && v.kind === 'hazard') {
+    title = '⚠ Hazard'
+    quick = <IdSelect label="Hazard" ids={hazards} value={String(v.hazard)} onChange={(id) => set({ ...v, hazard: id })} />
   } else if (sel.kind === 'trigger') title = 'Goal'
   else if (sel.kind === 'item') {
     title = 'Pickup'

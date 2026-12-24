@@ -13,6 +13,8 @@ import { CombatSystem } from './CombatSystem'
 import { GrabSystem } from './GrabSystem'
 import { Projectiles } from './Projectiles'
 import { HeldWeapons } from './HeldWeapons'
+import { Hazards } from './Hazards'
+import { createHazardWorld } from '../sim/hazards'
 import { createProjectileWorld } from '../sim/projectiles'
 import { PerfMonitor } from './PerfMonitor'
 import { HealthBars } from './HealthBars'
@@ -85,6 +87,8 @@ export const GameScene = () => {
   const [summons] = useState<SummonRequest[]>(() => [])
   // Projectiles in flight (knives, barrels): scene state, like the summons.
   const [projectiles] = useState(createProjectileWorld)
+  // Trucks, falling crates: started by the level, stepped and drawn by Hazards.
+  const [hazards] = useState(createHazardWorld)
   // Keyboard (and later mouse and gamepad) input, sampled once per sim step.
   const [input] = useState(() => new InputManager())
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -180,6 +184,7 @@ export const GameScene = () => {
           view={view}
           players={players}
           summons={summons}
+          hazards={hazards}
           runtimes={runtimes}
           enemyRefs={enemyRefs.current}
         />
@@ -224,6 +229,7 @@ export const GameScene = () => {
           <GrabSystem players={players} runtimes={runtimes} enemyRefs={enemyRefs.current} />
           <HeldWeapons players={players} runtimes={runtimes} enemyRefs={enemyRefs.current} />
           <Projectiles world={projectiles} players={players} runtimes={runtimes} enemyRefs={enemyRefs.current} stageLength={STAGE_LENGTH} />
+          <Hazards world={hazards} view={view} players={players} runtimes={runtimes} enemyRefs={enemyRefs.current} stageLength={STAGE_LENGTH} />
           <Pickups players={players} />
         </ScenePhysics>
         <Effects />

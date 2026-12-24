@@ -94,5 +94,53 @@
         "seed": 9
       }
     ]
+  },
+  "foundry": {
+    "sky": "#6b3020",
+    "fog": {
+      "color": "#7a3a24",
+      "near": 26,
+      "far": 70
+    },
+    "lighting": {
+      "ambient": 0.8,
+      "sun": {
+        "color": "#ffdcb8",
+        "intensity": 1.5
+      },
+      "hemisphere": {
+        "sky": "#ff9a5a",
+        "ground": "#3a2020",
+        "intensity": 0.55
+      }
+    },
+    "ground": {
+      "color": "#5f534e",
+      "tile": "#6f615a",
+      "laneEdge": "#e08a3a"
+    },
+    "wall": {
+      "color": "#8a6456",
+      "pillar": "#5e4540",
+      "accent": "#ff7a2a"
+    },
+    "backdrop": [
+      {
+        "kind": "skyline",
+        "color": "#8a4428",
+        "height": 12,
+        "distance": 8,
+        "parallax": 0.35,
+        "seed": 31
+      },
+      {
+        "kind": "band",
+        "color": "#d0602a",
+        "height": 4,
+        "distance": 24,
+        "parallax": 0.65,
+        "seed": 7
+      }
+    ]
   }
 }

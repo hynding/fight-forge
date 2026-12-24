@@ -40,6 +40,27 @@ export type Trigger =
       at: number
     }
   | BossTrigger
+  | HazardTrigger
+
+/** Starts a run of hazards (the content's `hazards`): in a locked fight, until it is won. */
+export interface HazardTrigger {
+  kind: 'hazard'
+  at: number
+  /** Hazard id. */
+  hazard: string
+  /** Seconds from one to the next. */
+  every: number
+  /** Seconds before the first (default 0). */
+  delay?: number
+  /** How many to send. Left out: until the fight is won, or one outside a fight. */
+  count?: number
+  /** Where a sweep comes from (default right; `both` takes turns). */
+  from?: 'right' | 'left' | 'both'
+  /** Where a drop falls: anywhere on the screen (the default), or on a player's spot as it's marked. */
+  aim?: 'anywhere' | 'players'
+  /** Depths across the lane to take in turn (0 = back, 1 = front); random when left out. */
+  depths?: number[]
+}
 
 /**
  * A boss fight: locks the screen, brings in the boss (an enemy type with a
@@ -215,6 +236,7 @@ export type LevelEvent =
   | { kind: 'lock'; x: number }
   | { kind: 'unlock' }
   | { kind: 'waveStart'; triggerX: number; wave: number; of: number }
+  | { kind: 'hazard'; trigger: HazardTrigger }
   | { kind: 'bossStart'; id: string; trigger: BossTrigger }
   | { kind: 'bossDefeated'; id: string; endsLevel: boolean }
   | { kind: 'complete' }
@@ -255,6 +277,10 @@ export const stepLevel = (rt: LevelRuntime, input: LevelStepInput, dt: number): 
       rt.complete = true
       events.push({ kind: 'complete' })
       return events
+    }
+    if (t.kind === 'hazard') {
+      events.push({ kind: 'hazard', trigger: t })
+      continue
     }
     if (t.kind === 'boss') {
       if (rt.boss) continue // One boss at a time; a second one behind it is skipped.

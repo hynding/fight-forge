@@ -5,6 +5,7 @@
 import type { EnemyTypeDef, GameConfig, ModelRef, ThemeDef } from '../config/defaults'
 import type { PropDef } from '../sim/props'
 import type { ProjectileDef } from '../sim/projectiles'
+import type { HazardDef } from '../sim/hazards'
 import type { WeaponDef } from '../sim/weapons'
 import type { AiBehavior } from '../sim/controllers'
 import type { Level } from '../sim/level'
@@ -22,6 +23,7 @@ import type {
   PropDefData,
   ProjectileDefData,
   WeaponDefData,
+  HazardDefData,
   Settings,
   SoundDefData,
   ThemeDefData,
@@ -33,7 +35,7 @@ type Check<T extends true> = T
 // The schema's gltf model may name a pack asset instead of a URL; otherwise identical.
 type RuntimeModelData = Exclude<ModelRef, { kind: 'gltf' }> | (Omit<Extract<ModelRef, { kind: 'gltf' }>, 'url'> & { url?: string; asset?: string })
 type Runtime<T> = { [K in keyof T]: T[K] extends ModelRef ? RuntimeModelData : T[K] }
-type SettingsKeys = Exclude<keyof GameConfig, 'enemyTypes' | 'ai' | 'moves' | 'pickups' | 'themes' | 'props' | 'projectiles' | 'weapons' | 'sounds' | 'music'>
+type SettingsKeys = Exclude<keyof GameConfig, 'enemyTypes' | 'ai' | 'moves' | 'pickups' | 'themes' | 'props' | 'projectiles' | 'weapons' | 'hazards' | 'sounds' | 'music'>
 // Sounds and music may name a pack asset instead of a URL; otherwise identical.
 type FileData<T> = T extends { kind: 'file' } ? Omit<T, 'url'> & { url?: string; asset?: string } : T
 
@@ -52,6 +54,7 @@ export type ContentTypeChecks = [
   Check<Same<PropDefData, PropDef>>,
   Check<Same<ProjectileDefData, ProjectileDef>>,
   Check<Same<WeaponDefData, WeaponDef>>,
+  Check<Same<HazardDefData, HazardDef>>,
   Check<Same<SoundDefData, FileData<SoundDef>>>,
   Check<Same<MusicDefData, FileData<MusicDef>>>,
   Check<Same<Runtime<{ m: ModelRef }>['m'], RuntimeModelData>>,

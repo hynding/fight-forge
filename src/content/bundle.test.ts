@@ -103,7 +103,7 @@ describe('the sample remix pack', () => {
     // ...keeps the default enemies' robot model...
     expect(config.enemyTypes.BASIC.model).toEqual(DEFAULT_CONFIG.enemyTypes.BASIC.model)
     // ...and adds a level after the built-in ones.
-    expect(levels.map((l) => l.id)).toEqual(['level-1', 'level-2', 'crypt'])
+    expect(levels.map((l) => l.id)).toEqual(['level-1', 'level-2', 'level-3', 'crypt'])
   })
 
   it('ships a real .glb under its size limit, with its licence', async () => {

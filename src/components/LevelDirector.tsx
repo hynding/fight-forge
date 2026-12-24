@@ -14,6 +14,7 @@ import { playMusic, playSound } from '../audio/engine'
 import { feelBossKo, feelBusy } from '../sim/feel'
 import type { SummonRequest } from '../sim/boss'
 import type { FighterRuntime } from '../sim/fighter'
+import { startHazards, type HazardWorld } from '../sim/hazards'
 import { hurtEnemy } from './enemyDamage'
 
 // The "GO →" prompt hides once the player has walked this far past the
@@ -32,6 +33,8 @@ interface LevelDirectorProps {
   players: ScenePlayers
   /** Boss phase summons to spawn (taken from the queue as they come in). */
   summons: SummonRequest[]
+  /** Hazard triggers start their runs here. */
+  hazards: HazardWorld
   /** Every fighter's runtime and the enemies' bodies, to knock out a beaten boss's helpers. */
   runtimes: Map<string, FighterRuntime>
   enemyRefs: Map<string, RefObject<RapierRigidBody>>
@@ -49,6 +52,7 @@ export const LevelDirector = ({
   view,
   players,
   summons,
+  hazards,
   runtimes,
   enemyRefs,
 }: LevelDirectorProps) => {
@@ -147,6 +151,8 @@ export const LevelDirector = ({
         view.lockX = null
         go.current = { fromX: player.x, timeLeft: GO_PROMPT_SECONDS }
         store.setLevelProgress({ goPrompt: true })
+      } else if (e.kind === 'hazard') {
+        startHazards(hazards, e.trigger)
       } else if (e.kind === 'bossStart') {
         const def = getConfig().enemyTypes[e.trigger.enemy]
         const boss = def.boss!

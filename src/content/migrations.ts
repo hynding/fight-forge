@@ -211,6 +211,8 @@ export const MIGRATIONS: MigrationTable = {
   },
   // v16: a model's `moveClips` and `weaponBone`, and a clip's `from`, are new and optional.
   15: (pack) => pack,
+  // v17: the `hazards` record and a level's `hazard` triggers are new and optional.
+  16: (pack) => pack,
 }
 
 export type MigrationResult = { ok: true; value: unknown } | { ok: false; message: string }

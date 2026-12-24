@@ -162,6 +162,19 @@
                 ]
               }
             ]
+          },
+          {
+            "kind": "hazard",
+            "at": 38,
+            "hazard": "truck",
+            "every": 6,
+            "delay": 3.5,
+            "from": "right",
+            "depths": [
+              0.6,
+              0.2,
+              0.4
+            ]
           }
         ],
         "props": [
@@ -183,12 +196,17 @@
         ]
       },
       {
-        "length": 40,
+        "length": 52,
         "items": [
           {
             "at": 8,
             "pickup": "food",
             "depth": 0.6
+          },
+          {
+            "at": 30,
+            "pickup": "food",
+            "depth": 0.4
           }
         ],
         "triggers": [
@@ -242,8 +260,18 @@
             ]
           },
           {
+            "kind": "boss",
+            "at": 36,
+            "enemy": "CLANK",
+            "from": "right",
+            "depth": 0.5,
+            "music": "boss",
+            "intro": true,
+            "endsLevel": false
+          },
+          {
             "kind": "goal",
-            "at": 36
+            "at": 48
           }
         ],
         "props": [
@@ -507,6 +535,14 @@
             ]
           },
           {
+            "kind": "hazard",
+            "at": 15,
+            "hazard": "craneCrate",
+            "every": 3.5,
+            "delay": 3,
+            "aim": "players"
+          },
+          {
             "kind": "boss",
             "at": 26,
             "enemy": "HARV",
@@ -532,6 +568,385 @@
             "prop": "toolbox",
             "at": 6,
             "depth": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "level-3",
+    "name": "The Foundry",
+    "theme": "foundry",
+    "music": "foundry",
+    "segments": [
+      {
+        "length": 45,
+        "items": [
+          {
+            "at": 20,
+            "pickup": "pipe",
+            "depth": 0.6
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "wave",
+            "at": 0,
+            "waves": [
+              {
+                "enemies": [
+                  {
+                    "type": "BRUISER",
+                    "from": "placed",
+                    "x": 12,
+                    "depth": 0.4
+                  },
+                  {
+                    "type": "FAST",
+                    "from": "placed",
+                    "x": 15,
+                    "depth": 0.8
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "wave",
+            "at": 30,
+            "lock": true,
+            "waves": [
+              {
+                "enemies": [
+                  {
+                    "type": "FAST",
+                    "from": "right",
+                    "depth": 0.2
+                  },
+                  {
+                    "type": "FLANKER",
+                    "from": "left",
+                    "depth": 0.6,
+                    "delay": 0.5
+                  },
+                  {
+                    "type": "BASIC",
+                    "from": "right",
+                    "depth": 0.8,
+                    "delay": 1
+                  }
+                ]
+              },
+              {
+                "enemies": [
+                  {
+                    "type": "BRUISER",
+                    "from": "right",
+                    "depth": 0.3
+                  },
+                  {
+                    "type": "THROWER",
+                    "from": "right",
+                    "depth": 0.8,
+                    "delay": 0.5
+                  },
+                  {
+                    "type": "FAST",
+                    "from": "left",
+                    "depth": 0.5,
+                    "delay": 1.5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "hazard",
+            "at": 30,
+            "hazard": "trolley",
+            "every": 4.5,
+            "delay": 3,
+            "from": "both",
+            "depths": [
+              0.75,
+              0.3,
+              0.5
+            ]
+          }
+        ],
+        "props": [
+          {
+            "prop": "barrel",
+            "at": 10,
+            "depth": 0.08
+          },
+          {
+            "prop": "crate",
+            "at": 24,
+            "depth": 0.92
+          },
+          {
+            "prop": "crate",
+            "at": 25.1,
+            "depth": 0.92
+          }
+        ]
+      },
+      {
+        "length": 45,
+        "items": [
+          {
+            "at": 6,
+            "pickup": "food",
+            "depth": 0.3
+          },
+          {
+            "at": 20,
+            "pickup": "knife",
+            "depth": 0.7
+          },
+          {
+            "at": 14,
+            "pickup": "coin",
+            "depth": 0.5
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "wave",
+            "at": 10,
+            "waves": [
+              {
+                "enemies": [
+                  {
+                    "type": "THROWER",
+                    "from": "right",
+                    "depth": 0.3
+                  },
+                  {
+                    "type": "FLANKER",
+                    "from": "right",
+                    "depth": 0.8,
+                    "delay": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "wave",
+            "at": 28,
+            "lock": true,
+            "waves": [
+              {
+                "enemies": [
+                  {
+                    "type": "HEAVY",
+                    "from": "right",
+                    "depth": 0.4
+                  },
+                  {
+                    "type": "BRUISER",
+                    "from": "left",
+                    "depth": 0.7,
+                    "delay": 1
+                  },
+                  {
+                    "type": "FAST",
+                    "from": "right",
+                    "depth": 0.1,
+                    "delay": 2
+                  }
+                ]
+              },
+              {
+                "enemies": [
+                  {
+                    "type": "FLANKER",
+                    "from": "left",
+                    "depth": 0.2
+                  },
+                  {
+                    "type": "FLANKER",
+                    "from": "right",
+                    "depth": 0.8,
+                    "delay": 0.5
+                  },
+                  {
+                    "type": "THROWER",
+                    "from": "right",
+                    "depth": 0.5,
+                    "delay": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "hazard",
+            "at": 28,
+            "hazard": "slag",
+            "every": 2.4,
+            "delay": 2,
+            "aim": "anywhere"
+          }
+        ],
+        "props": [
+          {
+            "prop": "platform",
+            "at": 18,
+            "depth": 0.1
+          },
+          {
+            "prop": "toolbox",
+            "at": 24,
+            "depth": 0.92
+          }
+        ]
+      },
+      {
+        "length": 40,
+        "items": [
+          {
+            "at": 5,
+            "pickup": "coin",
+            "depth": 0.7
+          },
+          {
+            "at": 8,
+            "pickup": "food",
+            "depth": 0.5
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "wave",
+            "at": 16,
+            "lock": true,
+            "waves": [
+              {
+                "enemies": [
+                  {
+                    "type": "HEAVY",
+                    "from": "right",
+                    "depth": 0.3
+                  },
+                  {
+                    "type": "THROWER",
+                    "from": "right",
+                    "depth": 0.8,
+                    "delay": 1
+                  },
+                  {
+                    "type": "BRUISER",
+                    "from": "left",
+                    "depth": 0.6,
+                    "delay": 1.5
+                  }
+                ]
+              },
+              {
+                "enemies": [
+                  {
+                    "type": "HEAVY",
+                    "from": "left",
+                    "depth": 0.6
+                  },
+                  {
+                    "type": "FAST",
+                    "from": "right",
+                    "depth": 0.2,
+                    "delay": 0.5
+                  },
+                  {
+                    "type": "FAST",
+                    "from": "right",
+                    "depth": 0.8,
+                    "delay": 1
+                  },
+                  {
+                    "type": "FLANKER",
+                    "from": "left",
+                    "depth": 0.3,
+                    "delay": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "hazard",
+            "at": 16,
+            "hazard": "trolley",
+            "every": 7,
+            "delay": 4,
+            "from": "both",
+            "depths": [
+              0.3,
+              0.7
+            ]
+          },
+          {
+            "kind": "hazard",
+            "at": 16,
+            "hazard": "slag",
+            "every": 5,
+            "delay": 6,
+            "aim": "players"
+          }
+        ],
+        "props": [
+          {
+            "prop": "barrel",
+            "at": 10,
+            "depth": 0.92
+          },
+          {
+            "prop": "barrel",
+            "at": 30,
+            "depth": 0.08
+          }
+        ]
+      },
+      {
+        "length": 32,
+        "items": [
+          {
+            "at": 4,
+            "pickup": "feast",
+            "depth": 0.5
+          },
+          {
+            "at": 8,
+            "pickup": "pipe",
+            "depth": 0.3
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "boss",
+            "at": 16,
+            "enemy": "CONDUCTOR",
+            "from": "right",
+            "depth": 0.5,
+            "music": "furnace",
+            "intro": true,
+            "endsLevel": true
+          },
+          {
+            "kind": "hazard",
+            "at": 16,
+            "hazard": "slag",
+            "every": 7,
+            "delay": 6,
+            "aim": "players"
+          }
+        ],
+        "props": [
+          {
+            "prop": "crate",
+            "at": 12,
+            "depth": 0.08
           }
         ]
       }

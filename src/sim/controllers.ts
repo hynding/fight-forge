@@ -2,6 +2,7 @@
 
 import type { Controls } from './actions'
 import type { Intent, Vec2 } from './fighter'
+import { blockedBetween, steerRound, type Avoidance } from './avoid'
 
 /** Keyboard (or later gamepad) to Intent. Opposite keys: forward and left win, as before. */
 export const inputIntent = (c: Controls): Intent => ({
@@ -63,6 +64,10 @@ export interface BrawlerContext {
   forceEngage?: boolean
   /** A `far` attack is ready: the enemy may attack from `farReach` instead of walking in. */
   farAttack?: boolean
+  /** The solid props to walk round (and not attack through). */
+  avoid?: Avoidance
+  /** The X range the players can stand in: enemies fight from there, not from out of sight or reach. */
+  screen?: { minX: number; maxX: number }
 }
 
 /** Per-enemy AI memory, kept between steps. */
@@ -108,21 +113,39 @@ const SPOT_TAKEN = 1.5
 // Closer than this to its approach spot, an enemy stops walking.
 const SPOT_ARRIVED = 0.15
 
+// How far past where the players can stand an enemy may fight from: beside a
+// player at the very edge, still in reach of a jab.
+const PAST_EDGE = 1
+
 // How far a flanker swings out in depth to get around the target.
 const FLANK_DETOUR = 1.6
 
-/** Where the enemy wants to stand to attack, by its approach strategy. */
+/**
+ * Where the enemy wants to stand to attack, by its approach strategy. One
+ * that waits outside its reach (a thrower) stays where the players can get
+ * at it: on the screen, even if that is closer than it would like.
+ */
 export const approachSpot = (ctx: BrawlerContext, behavior: AiBehavior): Vec2 => {
+  const spot = freeSpot(ctx, behavior)
+  if (!ctx.screen || behavior.standOff <= 1) return spot
+  return { x: Math.min(ctx.screen.maxX, Math.max(ctx.screen.minX, spot.x)), z: spot.z }
+}
+
+const freeSpot = (ctx: BrawlerContext, behavior: AiBehavior): Vec2 => {
   const distance = behavior.reach * behavior.standOff
   const sideNow = ctx.self.x >= ctx.target.x ? 1 : -1
   if (behavior.approach === 'beside') {
     const mine = { x: ctx.target.x + sideNow * distance, z: ctx.target.z }
+    const other = { x: ctx.target.x - sideNow * distance, z: ctx.target.z }
+    // A prop between this side's spot and the target: attack from the other side.
+    const props = ctx.avoid?.obstacles ?? []
+    if (blockedBetween(mine, ctx.target, props) && !blockedBetween(other, ctx.target, props)) return other
     // Someone closer already has this side's spot: take the other side, so
     // two enemies don't push each other off the line forever.
     const myDist = Math.hypot(mine.x - ctx.self.x, mine.z - ctx.self.z)
     for (const o of ctx.others) {
       const d = Math.hypot(mine.x - o.x, mine.z - o.z)
-      if (d < myDist && d < SPOT_TAKEN) return { x: ctx.target.x - sideNow * distance, z: ctx.target.z }
+      if (d < myDist && d < SPOT_TAKEN && !blockedBetween(other, ctx.target, props)) return other
     }
     return mine
   }
@@ -136,7 +159,7 @@ export const approachSpot = (ctx: BrawlerContext, behavior: AiBehavior): Vec2 =>
   return spot
 }
 
-/** Lined up to attack: within reach in X, depth tolerance in Z, and on an allowed side. */
+/** Lined up to attack: within reach in X, depth tolerance in Z, on an allowed side, and with no prop in between. */
 export const inAttackPosition = (
   ctx: BrawlerContext,
   cfg: BrawlerConfig,
@@ -145,6 +168,7 @@ export const inAttackPosition = (
   const dx = ctx.target.x - ctx.self.x
   const dz = ctx.target.z - ctx.self.z
   if (Math.abs(dx) > behavior.reach || Math.abs(dz) > cfg.depthTolerance) return false
+  if (ctx.avoid && blockedBetween(ctx.self, ctx.target, ctx.avoid.obstacles)) return false
   if (behavior.attackFrom === 'any') return true
   const side = ctx.self.x >= ctx.target.x ? 1 : -1
   return side === -(ctx.targetFacingX ?? 1)
@@ -167,8 +191,8 @@ export const attackRangeAt = (ctx: BrawlerContext, cfg: BrawlerConfig, behavior:
 
 /**
  * Enemy AI shared by every archetype: once engaged, walk to the behavior's
- * approach spot (level with the target in depth), keeping spacing from other
- * enemies. In attack position, circle if crowded while someone else is
+ * approach spot (level with the target in depth), round any prop in the way
+ * (`ctx.avoid`), keeping spacing from other enemies. In attack position, circle if crowded while someone else is
  * attacking, otherwise stand and ask to attack (the attack token). Until it
  * first comes within aggro range (or is forced to engage, as off-screen
  * enemies are), patrol to random nearby points; after that it stays engaged.
@@ -196,6 +220,17 @@ export const enemyIntent = (
     const push = spacingPush(ctx.self, ctx.others, cfg.minSpacing)
     const crowded = len(push) > cfg.crowdedThreshold
 
+    // Out past where the players can go: come in before fighting.
+    if (ctx.screen) {
+      const { minX, maxX } = ctx.screen
+      const inX = Math.min(maxX, Math.max(minX, ctx.self.x))
+      if (Math.abs(ctx.self.x - inX) > PAST_EDGE) {
+        const goal = { x: inX, z: ctx.target.z }
+        const to = ctx.avoid ? steerRound(ctx.self, goal, ctx.avoid) : goal
+        return { move: normalize({ x: to.x - ctx.self.x, z: to.z - ctx.self.z }), face, jump: false, attack: false }
+      }
+    }
+
     // A charge from far reach, when one is ready.
     if (ctx.farAttack && !ctx.tokensTaken && inFarPosition(ctx, cfg, behavior)) {
       return { move: { x: 0, z: 0 }, face, jump: false, attack: true }
@@ -206,7 +241,8 @@ export const enemyIntent = (
       const toSpot = { x: spot.x - ctx.self.x, z: spot.z - ctx.self.z }
       // At a spot outside reach (a thrower keeping its distance): wait there.
       if (len(toSpot) < SPOT_ARRIVED && !crowded) return { move: { x: 0, z: 0 }, face, jump: false, attack: false }
-      let move = normalize(toSpot)
+      const next = ctx.avoid ? steerRound(ctx.self, spot, ctx.avoid) : spot
+      let move = normalize({ x: next.x - ctx.self.x, z: next.z - ctx.self.z })
       if (crowded) {
         const p = scale(normalize(push), cfg.avoidanceWeight)
         const d = scale(move, 1 - cfg.avoidanceWeight)
@@ -234,7 +270,8 @@ export const enemyIntent = (
     mem.patrolTimer = 0
   }
 
-  const toPatrol = { x: mem.patrolTarget.x - ctx.self.x, z: mem.patrolTarget.z - ctx.self.z }
+  const patrolTo = ctx.avoid ? steerRound(ctx.self, mem.patrolTarget, ctx.avoid) : mem.patrolTarget
+  const toPatrol = { x: patrolTo.x - ctx.self.x, z: patrolTo.z - ctx.self.z }
   if (len(toPatrol) > cfg.patrol.arriveDistance) {
     const dir = normalize(toPatrol)
     return { move: scale(dir, cfg.patrol.speedFactor), face: dir, jump: false, attack: false }

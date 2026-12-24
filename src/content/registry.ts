@@ -25,6 +25,7 @@ import {
   type PropDefData,
   type ProjectileDefData,
   type WeaponDefData,
+  type HazardDefData,
   type SoundDefData,
   type MusicDefData,
   type ThemeDefData,
@@ -42,7 +43,7 @@ export interface ContentError {
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: ContentError[] }
 
 /** Kinds of definitions a reference like `move:jab` can name. */
-export type ContentKind = 'move' | 'ai' | 'enemyType' | 'pickup' | 'theme' | 'prop' | 'projectile' | 'weapon' | 'sound' | 'music' | 'level' | 'asset'
+export type ContentKind = 'move' | 'ai' | 'enemyType' | 'pickup' | 'theme' | 'prop' | 'projectile' | 'weapon' | 'hazard' | 'sound' | 'music' | 'level' | 'asset'
 
 interface KindMap {
   move: MoveDefData
@@ -53,6 +54,7 @@ interface KindMap {
   prop: PropDefData
   projectile: ProjectileDefData
   weapon: WeaponDefData
+  hazard: HazardDefData
   sound: SoundDefData
   music: MusicDefData
   level: LevelDef
@@ -118,6 +120,7 @@ export interface ContentData {
   props: Readonly<Record<string, PropDefData>>
   projectiles: Readonly<Record<string, ProjectileDefData>>
   weapons: Readonly<Record<string, WeaponDefData>>
+  hazards: Readonly<Record<string, HazardDefData>>
   sounds: Readonly<Record<string, SoundDefData>>
   music: Readonly<Record<string, MusicDefData>>
   /** In play order. */
@@ -139,6 +142,7 @@ export class ContentRegistry {
   readonly props: Readonly<Record<string, PropDefData>>
   readonly projectiles: Readonly<Record<string, ProjectileDefData>>
   readonly weapons: Readonly<Record<string, WeaponDefData>>
+  readonly hazards: Readonly<Record<string, HazardDefData>>
   readonly sounds: Readonly<Record<string, SoundDefData>>
   readonly music: Readonly<Record<string, MusicDefData>>
   readonly levels: readonly LevelDef[]
@@ -156,6 +160,7 @@ export class ContentRegistry {
     this.props = data.props
     this.projectiles = data.projectiles
     this.weapons = data.weapons
+    this.hazards = data.hazards
     this.sounds = data.sounds
     this.music = data.music
     this.levels = data.levels
@@ -181,6 +186,8 @@ export class ContentRegistry {
         return this.projectiles
       case 'weapon':
         return this.weapons
+      case 'hazard':
+        return this.hazards
       case 'sound':
         return this.sounds
       case 'music':
@@ -248,6 +255,7 @@ export class ContentRegistry {
       props: { ...this.props },
       projectiles: { ...this.projectiles },
       weapons: { ...this.weapons },
+      hazards: { ...this.hazards },
       sounds: Object.fromEntries(Object.entries(this.sounds).map(([id, d]) => [id, sound(d)])),
       music: Object.fromEntries(Object.entries(this.music).map(([id, d]) => [id, music(d)])),
     }
@@ -288,6 +296,7 @@ export const buildRegistry = (inputs: unknown[]): Result<ContentRegistry> => {
   const props: Record<string, PropDefData> = {}
   const projectiles: Record<string, ProjectileDefData> = {}
   const weapons: Record<string, WeaponDefData> = {}
+  const hazards: Record<string, HazardDefData> = {}
   const sounds: Record<string, SoundDefData> = {}
   const music: Record<string, MusicDefData> = {}
   const assets: Record<string, AssetDef> = {}
@@ -317,6 +326,7 @@ export const buildRegistry = (inputs: unknown[]): Result<ContentRegistry> => {
     merge('prop', props, pack.props)
     merge('projectile', projectiles, pack.projectiles)
     merge('weapon', weapons, pack.weapons)
+    merge('hazard', hazards, pack.hazards)
     merge('sound', sounds, pack.sounds)
     merge('music', music, pack.music)
 
@@ -357,6 +367,7 @@ export const buildRegistry = (inputs: unknown[]): Result<ContentRegistry> => {
     props,
     projectiles,
     weapons,
+    hazards,
     sounds,
     music,
     levels,
@@ -479,6 +490,9 @@ export const checkReferences = (reg: ContentRegistry): ContentError[] => {
 
   for (const [id, p] of Object.entries(reg.projectiles)) expect('sound', p.hitSound, `projectile:${id}`, `projectiles.${id}.hitSound`)
 
+  for (const [id, h] of Object.entries(reg.hazards))
+    for (const key of ['warnSound', 'sound', 'hitSound'] as const) expect('sound', h[key], `hazard:${id}`, `hazards.${id}.${key}`)
+
   for (const [id, w] of Object.entries(reg.weapons)) {
     const origin = `weapon:${id}`
     w.moveset.forEach((t, i) => {
@@ -521,7 +535,8 @@ export const checkReferences = (reg: ContentRegistry): ContentError[] => {
           if (!boss) err(origin, `${tp}.enemy`, `unknown enemyType "${t.enemy}"`)
           else if (!boss.boss) err(origin, `${tp}.enemy`, `"${t.enemy}" isn't a boss (it has no boss block)`)
           expect('music', t.music, origin, `${tp}.music`)
-        } else
+        } else if (t.kind === 'hazard') expect('hazard', t.hazard, origin, `${tp}.hazard`)
+        else
           t.waves.forEach((w, wi) =>
             w.enemies.forEach((e, ei) => expect('enemyType', e.type, origin, `${tp}.waves[${wi}].enemies[${ei}].type`))
           )
