@@ -52,6 +52,10 @@ export const crosses = (a: Vec2, b: Vec2, o: Obstacle, grow: number): boolean =>
 export const blockedBetween = (a: Vec2, b: Vec2, obstacles: readonly Obstacle[]): boolean =>
   obstacles.some((o) => !inside(a, o, 0) && !inside(b, o, 0) && crosses(a, b, o, 0))
 
+/** Whether a spot to attack `target` from is no good: a prop is in between, or there's no room to stand there beside one. */
+export const spotBlocked = (spot: Vec2, target: Vec2, { obstacles, radius }: Avoidance): boolean =>
+  blockedBetween(spot, target, obstacles) || obstacles.some((o) => inside(spot, o, radius) && !inside(target, o, 0))
+
 /**
  * Where to walk next to get from `self` to `goal`: `goal` itself when the way
  * is clear, else the corner of the first prop in the way that makes the

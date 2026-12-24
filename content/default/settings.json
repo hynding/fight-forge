@@ -17,6 +17,8 @@
     "stopSpeed": 0.1
   },
   "player": {
+    "name": "ACE",
+    "blurb": "All-rounder. Good at everything, best at nothing.",
     "maxHealth": 100,
     "color": "#c4d2ff",
     "model": {

@@ -26,6 +26,7 @@ describe('gltfModelUrls', () => {
   it('leaves out procedural models', () => {
     const config = structuredClone(DEFAULT_CONFIG)
     config.player.model = { kind: 'procedural', offset: [0, 0, 0] }
+    for (const f of Object.values(config.fighters)) delete f.model
     for (const t of Object.values(config.enemyTypes)) t.model = { kind: 'procedural', offset: [0, 0, 0] }
     expect(gltfModelUrls(config)).toEqual([])
   })
@@ -34,6 +35,7 @@ describe('gltfModelUrls', () => {
 describe('the default fighters', () => {
   const models: [string, ModelRef][] = [
     ['player', DEFAULT_CONFIG.player.model],
+    ...Object.entries(DEFAULT_CONFIG.fighters).flatMap(([id, f]): [string, ModelRef][] => (f.model ? [[id, f.model]] : [])),
     ...Object.entries(DEFAULT_CONFIG.enemyTypes).map(([id, t]): [string, ModelRef] => [id, t.model]),
   ]
 

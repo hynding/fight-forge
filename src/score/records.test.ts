@@ -14,6 +14,12 @@ describe('records', () => {
     expect(improve(undefined, rec(10, 'B', 90))).toEqual(rec(10, 'B', 90))
     expect(improve(rec(10, 'B', 90), rec(20, 'C', 80))).toEqual(rec(20, 'B', 80))
   })
+  it('names who set the score', () => {
+    const wren = { ...rec(20, 'B', 90), fighter: 'WREN' }
+    expect(improve(wren, { ...rec(10, 'A', 80), fighter: 'ACE' })).toEqual({ ...rec(20, 'A', 80), fighter: 'WREN' })
+    expect(improve(wren, { ...rec(30, 'C', 99), fighter: 'ACE' }).fighter).toBe('ACE')
+    expect(improve(rec(20, 'B', 90), rec(30, 'B', 90))).not.toHaveProperty('fighter')
+  })
   it('drops broken entries', () => {
     expect(parseRecords({ a: rec(1, 'S', 2), b: { score: 'x' }, c: null, d: rec(1, 'Z' as 'S', 2) })).toEqual({ a: rec(1, 'S', 2) })
     expect(parseRecords([1])).toEqual({})

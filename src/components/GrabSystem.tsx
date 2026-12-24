@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import { RapierRigidBody } from '@react-three/rapier'
-import { useGameStore } from '../store/gameStore'
+import { playerDef, useGameStore } from '../store/gameStore'
 import { getConfig } from '../content/active'
 import { SYSTEM_ORDER } from '../sim/loop'
 import { useFeel, useSimSystem } from '../sim/simContext'
@@ -39,13 +39,15 @@ export const GrabSystem = ({ players, runtimes, enemyRefs }: GrabSystemProps) =>
 
   useSimSystem('grab', SYSTEM_ORDER.grab, (dt) => {
     const config = getConfig()
-    const cfg = config.actions.grab
+    const base = config.actions.grab
     const enemyBody = (id: string) => enemyRefs.get(id)?.current ?? null
 
     players.refs.forEach((ref, playerName) => {
       const player = runtimes.get(playerName)
       const playerBody = ref.current
       if (!player || !playerBody) return
+      const def = playerDef(useGameStore.getState(), slotOf(playerName))
+      const cfg = { ...base, holdTime: def.grabHold ?? base.holdTime }
       const p = playerBody.translation()
       const grab = player.grab
       grab.cooldownLeft = Math.max(0, grab.cooldownLeft - dt)
@@ -112,7 +114,7 @@ export const GrabSystem = ({ players, runtimes, enemyRefs }: GrabSystemProps) =>
       } else {
         // Try to grab: free, on the ground, not guarding, and the pack has moves for it.
         const actions = config.input.actions
-        const usable = actions.grab.enabled && config.player.moveset.some((t) => t.when === 'grabbing')
+        const usable = actions.grab.enabled && def.moveset.some((t) => t.when === 'grabbing')
         const free = !player.weapon && player.move.move === null && player.reaction.kind === null && !isDodging(player.dodge) && player.grounded && !player.blocking
         const intent = player.intent
         let candidate: string | null = null
@@ -163,7 +165,7 @@ export const GrabSystem = ({ players, runtimes, enemyRefs }: GrabSystemProps) =>
         if (!ob || other.reaction.kind === 'held' || isInvulnerable(other.reaction) || isDodging(other.dodge)) return
         const t = ob.translation()
         // A flying body sweeps a little depth either side, like the grab's own reach.
-        const half = { ...thrown.hurtbox, z: thrown.hurtbox.z + cfg.depthTolerance }
+        const half = { ...thrown.hurtbox, z: thrown.hurtbox.z + base.depthTolerance }
         if (!boxesOverlap({ center: a, half }, { center: t, half: other.hurtbox })) return
         flight.hit.add(otherId)
         const knock = { hitstun: 0, knockback: { x: 0, y: 0 }, knockdown: true }

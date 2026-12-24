@@ -638,6 +638,18 @@ describe('key bindings', () => {
     expect(build(defaultPack(), old).settings.feel.ko).toEqual(DEFAULT_CONFIG.feel.ko)
   })
 
+  it('takes a v18 pack, and checks a fighter\'s moves and model', () => {
+    expect(build(defaultPack(), { ...addon({}), schemaVersion: 18 }).ids('fighter')).toEqual(Object.keys(DEFAULT_CONFIG.fighters))
+    const fighters = { zed: { name: 'ZED', moveset: [{ action: 'attack', move: 'nope' }], model: { ...(DEFAULT_CONFIG.player.model as object), url: undefined, asset: 'gone' } } }
+    const result = buildRegistry([defaultPack(), addon({ fighters })])
+    expect(result.ok ? [] : result.errors.map((e) => e.path)).toEqual(['fighters.zed.moveset[0].move', 'fighters.zed.model.asset'])
+  })
+  it('offers fighters only from the pack that brings the player, or later ones', () => {
+    const offered = (...packs: unknown[]) => Object.keys(build(defaultPack(), ...packs).toGameConfig().config.fighters)
+    const own = addon({ settings: { player: DEFAULT_CONFIG.player }, fighters: { zed: { name: 'ZED' } } })
+    expect(offered(addon({ fighters: { zed: { name: 'ZED' } } }))).toEqual([...Object.keys(DEFAULT_CONFIG.fighters), 'zed'])
+    expect(offered(own)).toEqual(['zed'])
+  })
   it('gives a v17 pack the default survival, and checks what a pack\'s own names', () => {
     expect(build(defaultPack(), { ...addon({}), schemaVersion: 17 }).settings.survival).toEqual(DEFAULT_CONFIG.survival)
     const survival = {

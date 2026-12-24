@@ -1,11 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
 import { fighterStateSchema } from '../../content/schemas'
-import { addModelAsset, comboChain, effectiveActions, effectiveMoves, unusedActions, fighterHalfExtents, fitModel, gltfModelFor, setComboChain } from '../../forge/fighter'
+import { addModelAsset, comboChain, effectiveActions, effectiveFighter, effectiveMoves, unusedActions, fighterHalfExtents, fitModel, gltfModelFor, setComboChain } from '../../forge/fighter'
 import { setIn } from '../../forge/paths'
 import { nodeValue, overrideNode, type TreeNode } from '../../forge/tree'
-import { editPack, type PackJson, type WorkspacePack } from '../../forge/workspace'
+import { editPack, exportBundle, type PackJson, type WorkspacePack } from '../../forge/workspace'
 import { ONE_SHOT_STATES, resolveClip, type ClipMap } from '../../sim/animation'
 import type { FighterStateName } from '../../sim/fighter'
+import { weaponSandboxLevel } from '../../forge/weapon'
+import { describeErrors, installBundle } from '../../content/library'
+import { useGameStore } from '../../store/gameStore'
 import { ModelPreview } from './ModelPreview'
 import { MovesetTools } from './MovesetTools'
 import type { Moveset } from '../../sim/moveset'
@@ -22,18 +25,25 @@ interface Props {
   /** Save a new version of the pack (JSON and files). */
   save: (wp: WorkspacePack) => void
   onError: (message: string) => void
+  /** The pack has validation errors (the sandbox can't load it). */
+  invalid: boolean
 }
 
 /**
- * Fighter tools for the player and enemy types: a 3D preview of the model in
+ * Fighter tools for the player, the fighters to choose and enemy types: a 3D preview of the model in
  * any state, importing a .glb into the pack, fitting it to the body, mapping
- * its animation clips to states, and (for the player) the moveset and the light-attack combo.
+ * its animation clips to states, and (for players) the moveset and the light-attack combo.
  */
-export const FighterTools = ({ pack, node, save, onError }: Props) => {
+export const FighterTools = ({ pack, node, save, onError, invalid }: Props) => {
   const json = pack.json
-  const fighter = (nodeValue(json, node) ?? {}) as Json
+  const own = (nodeValue(json, node) ?? {}) as Json
+  // A fighter to choose only says what it changes about the player.
+  const isChoice = node.group === 'fighters'
+  const fighter = isChoice ? effectiveFighter(json, own) : own
   const model = fighter.model as Json | undefined
   const preview = usePreviewModel(pack, model)
+  const [busy, setBusy] = useState(false)
+  const startSandbox = useGameStore((s) => s.startSandbox)
   const [state, setState] = useState<FighterStateName>('idle')
   const [clipNames, setClipNames] = useState<string[]>([])
   const bounds = useRef<[number, number] | null>(null)
@@ -43,16 +53,16 @@ export const FighterTools = ({ pack, node, save, onError }: Props) => {
     bounds.current = [min, max]
   }, [])
 
-  const isPlayer = node.key === 'settings/player'
+  const isPlayer = node.key === 'settings/player' || isChoice
   const scale = isPlayer ? 1 : Number(fighter.scale) || 1
   const half = fighterHalfExtents(json, fighter)
 
   // Tool edits change the fighter in this pack (copying the default's first).
-  const setFighter = (next: Json, base: WorkspacePack = pack) => {
-    const own = node.status === 'inherited' ? overrideNode(base.json, node) : base.json
-    save(editPack(base, setIn(own, node.path, next) as PackJson))
+  const setFighter = (patch: Json, base: WorkspacePack = pack) => {
+    const packJson = node.status === 'inherited' ? overrideNode(base.json, node) : base.json
+    save(editPack(base, setIn(packJson, node.path, { ...own, ...patch }) as PackJson))
   }
-  const setModel = (m: Json, base?: WorkspacePack) => setFighter({ ...fighter, model: m }, base)
+  const setModel = (m: Json, base?: WorkspacePack) => setFighter({ model: m }, base)
 
   const onImport = async (file: File | undefined) => {
     if (!file) return
@@ -61,6 +71,15 @@ export const FighterTools = ({ pack, node, save, onError }: Props) => {
     if (!r.ok) return onError(r.message)
     bounds.current = null
     setModel(gltfModelFor(r.assetId), r.pack)
+  }
+
+  // Fight as this fighter: a quick sandbox with the pack as it is.
+  const fight = async () => {
+    setBusy(true)
+    const r = await installBundle(await exportBundle(pack))
+    setBusy(false)
+    if (!r.ok) return onError(describeErrors(r.errors))
+    startSandbox(weaponSandboxLevel(), { packId: pack.id }, { fighter: isChoice ? String(node.path[1]) : null })
   }
 
   const clips = (model?.clips ?? {}) as ClipMap
@@ -79,6 +98,11 @@ export const FighterTools = ({ pack, node, save, onError }: Props) => {
             ))}
           </select>
         </label>
+        {isPlayer && (
+          <button style={ui.button} disabled={busy || invalid} onClick={() => void fight()}>
+            ▶ Fight as {String(fighter.name ?? 'the player')}
+          </button>
+        )}
         <button style={ui.button} onClick={() => fileInput.current?.click()}>
           Import .glb model…
         </button>
@@ -162,19 +186,25 @@ export const FighterTools = ({ pack, node, save, onError }: Props) => {
           moveset={(fighter.moveset ?? []) as Moveset}
           moves={Object.keys(effectiveMoves(json))}
           unused={unusedActions((fighter.moveset ?? []) as Moveset, effectiveMoves(json), effectiveActions(json))}
-          onChange={(moveset) => setFighter({ ...fighter, moveset })}
+          onChange={(moveset) => setFighter({ moveset })}
         />
       )}
-      {isPlayer && <ComboEditor json={json} onChange={(next) => save(editPack(pack, next))} />}
+      {isPlayer && (
+        <ComboEditor
+          json={json}
+          chain={comboChain(json, (fighter.moveset ?? []) as Json[])}
+          onChange={(chain) =>
+            save(editPack(pack, setComboChain(json, chain, isChoice ? { path: node.path, own, moveset: (fighter.moveset ?? []) as Json[] } : undefined)))
+          }
+        />
+      )}
     </div>
   )
 }
 
 /** The light-attack combo: an ordered list of moves, each chaining into the next. */
-const ComboEditor = ({ json, onChange }: { json: PackJson; onChange: (json: PackJson) => void }) => {
-  const chain = comboChain(json)
+const ComboEditor = ({ json, chain, onChange: set }: { json: PackJson; chain: string[]; onChange: (chain: string[]) => void }) => {
   const moves = Object.keys(effectiveMoves(json))
-  const set = (next: string[]) => onChange(setComboChain(json, next))
   const swap = (i: number, j: number) => {
     const next = [...chain]
     ;[next[i], next[j]] = [next[j], next[i]]

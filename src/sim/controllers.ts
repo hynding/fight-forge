@@ -2,7 +2,7 @@
 
 import type { Controls } from './actions'
 import type { Intent, Vec2 } from './fighter'
-import { blockedBetween, steerRound, type Avoidance } from './avoid'
+import { blockedBetween, spotBlocked, steerRound, type Avoidance } from './avoid'
 
 /** Keyboard (or later gamepad) to Intent. Opposite keys: forward and left win, as before. */
 export const inputIntent = (c: Controls): Intent => ({
@@ -137,15 +137,15 @@ const freeSpot = (ctx: BrawlerContext, behavior: AiBehavior): Vec2 => {
   if (behavior.approach === 'beside') {
     const mine = { x: ctx.target.x + sideNow * distance, z: ctx.target.z }
     const other = { x: ctx.target.x - sideNow * distance, z: ctx.target.z }
-    // A prop between this side's spot and the target: attack from the other side.
-    const props = ctx.avoid?.obstacles ?? []
-    if (blockedBetween(mine, ctx.target, props) && !blockedBetween(other, ctx.target, props)) return other
+    // A prop on this side's spot, or between it and the target: attack from the other side.
+    const blocked = (spot: Vec2) => !!ctx.avoid && spotBlocked(spot, ctx.target, ctx.avoid)
+    if (blocked(mine) && !blocked(other)) return other
     // Someone closer already has this side's spot: take the other side, so
     // two enemies don't push each other off the line forever.
     const myDist = Math.hypot(mine.x - ctx.self.x, mine.z - ctx.self.z)
     for (const o of ctx.others) {
       const d = Math.hypot(mine.x - o.x, mine.z - o.z)
-      if (d < myDist && d < SPOT_TAKEN && !blockedBetween(other, ctx.target, props)) return other
+      if (d < myDist && d < SPOT_TAKEN && !blocked(other)) return other
     }
     return mine
   }

@@ -9,6 +9,8 @@ export interface LevelRecord {
   grade: Grade
   /** Seconds. */
   time: number
+  /** Who set the score ("WREN", "ACE + BRUNO"), if the pack names its fighters. */
+  fighter?: string
 }
 
 export type Records = Readonly<Record<string, LevelRecord>>
@@ -26,6 +28,9 @@ const isRecord = (v: unknown): v is LevelRecord => {
 export const parseRecords = (raw: unknown): Records =>
   raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.fromEntries(Object.entries(raw).filter(([, v]) => isRecord(v))) : {}
 
+/** The fighter part of a record, if it has one. */
+export const whoSet = ({ fighter }: { fighter?: string }): { fighter?: string } => (typeof fighter === 'string' ? { fighter } : {})
+
 /** Each part of a record improves on its own: the best score, grade and time ever. */
 export const improve = (old: LevelRecord | undefined, now: LevelRecord): LevelRecord =>
   !old
@@ -34,6 +39,8 @@ export const improve = (old: LevelRecord | undefined, now: LevelRecord): LevelRe
         score: Math.max(old.score, now.score),
         grade: GRADES.indexOf(now.grade) > GRADES.indexOf(old.grade) ? now.grade : old.grade,
         time: Math.min(old.time, now.time),
+        // The name goes with the score.
+        ...whoSet(now.score > old.score ? now : old),
       }
 
 export const loadRecords = (): Records => {

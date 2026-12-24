@@ -51,7 +51,8 @@ interface Props {
 // Faces +X, as a fighter facing right does in the game.
 const FACE_RIGHT = -Math.PI / 2
 
-const Gltf = ({ model, color, scale, clip, time, onClips, onBounds }: Omit<Props, 'boxes' | 'floorY'> & { model: Extract<PreviewModel, { kind: 'gltf' }> }) => {
+/** A posed or playing glTF model on its own, for a preview's Canvas. */
+export const PreviewGltf = ({ model, color, scale, clip, time, onClips, onBounds }: Omit<Props, 'boxes' | 'floorY'> & { model: Extract<PreviewModel, { kind: 'gltf' }> }) => {
   const { scene, animations } = useGLTF(model.url)
   const group = useRef<Group>(null)
   const root = useMemo(() => {
@@ -115,7 +116,8 @@ const Gltf = ({ model, color, scale, clip, time, onClips, onBounds }: Omit<Props
   )
 }
 
-class Fallback extends Component<{ children: ReactNode; fallback: ReactNode; resetKey: string }, { failed: boolean }> {
+/** Shows `fallback` if the model can't be loaded. */
+export class PreviewFallback extends Component<{ children: ReactNode; fallback: ReactNode; resetKey: string }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
@@ -128,7 +130,7 @@ class Fallback extends Component<{ children: ReactNode; fallback: ReactNode; res
   }
 }
 
-const Humanoid = ({ color, scale, offset }: { color: string; scale: number; offset: [number, number, number] }) => {
+export const PreviewHumanoid = ({ color, scale, offset }: { color: string; scale: number; offset: [number, number, number] }) => {
   const t = useRef(0)
   const moving = useRef(false)
   return (
@@ -141,7 +143,7 @@ const Humanoid = ({ color, scale, offset }: { color: string; scale: number; offs
 /** A side view of one fighter, with its hurtbox and any hitbox drawn as boxes. */
 export const ModelPreview = (props: Props) => {
   const { model, color, scale, boxes, floorY } = props
-  const humanoid = <Humanoid color={color} scale={scale} offset={model.kind === 'procedural' ? model.offset : [0, -0.35, 0]} />
+  const humanoid = <PreviewHumanoid color={color} scale={scale} offset={model.kind === 'procedural' ? model.offset : [0, -0.35, 0]} />
   return (
     <div data-testid="model-preview" style={{ height: '280px', background: '#0b0e18', borderRadius: '4px', overflow: 'hidden' }}>
       <Canvas camera={{ position: [0.6, 0.4, 4.2], fov: 40 }} shadows={false}>
@@ -151,11 +153,11 @@ export const ModelPreview = (props: Props) => {
         <gridHelper args={[8, 16, '#2c3346', '#1c2233']} position={[0, floorY, 0]} />
         <group rotation={[0, FACE_RIGHT, 0]}>
           {model.kind === 'gltf' ? (
-            <Fallback fallback={humanoid} resetKey={model.url}>
+            <PreviewFallback fallback={humanoid} resetKey={model.url}>
               <Suspense fallback={humanoid}>
-                <Gltf model={model} color={color} scale={scale} clip={props.clip} time={props.time} onClips={props.onClips} onBounds={props.onBounds} />
+                <PreviewGltf model={model} color={color} scale={scale} clip={props.clip} time={props.time} onClips={props.onClips} onBounds={props.onBounds} />
               </Suspense>
-            </Fallback>
+            </PreviewFallback>
           ) : (
             humanoid
           )}

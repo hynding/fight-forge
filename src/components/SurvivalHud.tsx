@@ -57,7 +57,7 @@ export const SurvivalResults = () => {
       <div style={{ fontSize: '15px' }}>SURVIVED {formatTime(run.time)}</div>
       <div style={{ fontSize: '14px', marginTop: '8px', color: better ? '#ffd27a' : '#888888' }}>
         {better && 'NEW BEST! '}
-        {old && `${better ? 'WAS' : 'BEST'} WAVE ${old.wave} · ${old.score}`}
+        {old && `${better ? 'WAS' : 'BEST'} WAVE ${old.wave} · ${old.score}${old.fighter ? ` (${old.fighter})` : ''}`}
       </div>
     </div>
   )
