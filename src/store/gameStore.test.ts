@@ -451,3 +451,26 @@ describe('combos and grades', () => {
     expect(p1()).toMatchObject({ stats: { damageTaken: 0, bestCombo: 0, moves: [] }, comboPaid: null })
   })
 })
+
+describe('survival', () => {
+  it('has one set of lives and no continues, also after trying again', () => {
+    const { startSurvival } = useGameStore.getState()
+    startSurvival()
+    expect(useGameStore.getState()).toMatchObject({ survival: true, sandbox: null, continuesLeft: 0, gameScreen: 'loading' })
+    useGameStore.getState().setGameScreen('playing')
+    killPlayer()
+    expect(useGameStore.getState().isGameOver).toBe(true)
+    useGameStore.getState().continueGame()
+    expect(useGameStore.getState().isGameOver).toBe(true)
+    useGameStore.getState().resetGame()
+    expect(useGameStore.getState()).toMatchObject({ survival: true, isGameOver: false, continuesLeft: 0, score: 0 })
+  })
+  it('ends with the run: the menu, and a normal run with its continues', () => {
+    useGameStore.getState().startSurvival()
+    useGameStore.getState().quitRun()
+    expect(useGameStore.getState()).toMatchObject({ survival: false, gameScreen: 'menu' })
+    useGameStore.getState().startSurvival()
+    useGameStore.getState().startRun(0)
+    expect(useGameStore.getState()).toMatchObject({ survival: false, continuesLeft: DEFAULT_CONFIG.rules.continues })
+  })
+})

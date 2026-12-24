@@ -326,6 +326,118 @@
       "c": 32
     }
   },
+  "survival": {
+    "enabled": true,
+    "name": "The Rooftop",
+    "theme": "rooftop",
+    "music": "rooftop",
+    "length": 44,
+    "props": [
+      {
+        "prop": "crate",
+        "at": 14,
+        "depth": 0.06
+      },
+      {
+        "prop": "barrel",
+        "at": 29,
+        "depth": 0.08
+      },
+      {
+        "prop": "toolbox",
+        "at": 31,
+        "depth": 0.9
+      }
+    ],
+    "breather": 4,
+    "budget": {
+      "start": 2,
+      "perWave": 1.3
+    },
+    "maxEnemies": 10,
+    "maxAlive": 5,
+    "healthPerWave": 0.04,
+    "maxShare": 0.5,
+    "spawnGap": 0.7,
+    "enemies": [
+      {
+        "type": "BASIC",
+        "cost": 1,
+        "fromWave": 1
+      },
+      {
+        "type": "FAST",
+        "cost": 1,
+        "fromWave": 1
+      },
+      {
+        "type": "FLANKER",
+        "cost": 1.5,
+        "fromWave": 2
+      },
+      {
+        "type": "THROWER",
+        "cost": 1.5,
+        "fromWave": 3
+      },
+      {
+        "type": "BRUISER",
+        "cost": 2,
+        "fromWave": 4
+      },
+      {
+        "type": "HEAVY",
+        "cost": 3,
+        "fromWave": 6
+      }
+    ],
+    "bosses": {
+      "every": 5,
+      "types": [
+        "CLANK",
+        "HARV",
+        "CONDUCTOR"
+      ],
+      "budget": 0.3,
+      "music": "boss"
+    },
+    "hazards": {
+      "every": 4,
+      "options": [
+        {
+          "hazard": "craneCrate",
+          "every": 4,
+          "delay": 3,
+          "aim": "players"
+        },
+        {
+          "hazard": "craneCrate",
+          "every": 2,
+          "delay": 2,
+          "aim": "anywhere"
+        }
+      ]
+    },
+    "drops": [
+      {
+        "pickup": "food",
+        "every": 2
+      },
+      {
+        "pickup": "pipe",
+        "every": 3
+      },
+      {
+        "pickup": "knife",
+        "every": 4
+      },
+      {
+        "pickup": "feast",
+        "every": 5
+      }
+    ],
+    "waveBonus": 100
+  },
   "rules": {
     "lives": 3,
     "continues": 2,

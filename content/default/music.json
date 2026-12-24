@@ -83,5 +83,22 @@
         "notes": "G4 - - - G#4 - G4 - F4 - - - D#4 - - - C5 - - - A#4 - G#4 - G4 - F4 - D4 - - -"
       }
     ]
+  },
+  "rooftop": {
+    "kind": "pattern",
+    "tempo": 126,
+    "volume": 0.35,
+    "tracks": [
+      {
+        "wave": "square",
+        "volume": 0.3,
+        "notes": "E2 . E2 E2 . G2 . E2 D2 . D2 D2 . A2 . D2 C2 . C2 C2 . E2 . C2 B1 . B1 B1 . D2 . B1"
+      },
+      {
+        "wave": "triangle",
+        "volume": 0.5,
+        "notes": "E4 - . G4 - . B4 - A4 - . F4 - . D4 - G4 - . E4 - . C5 - B4 - . A4 - . G4 -"
+      }
+    ]
   }
 }

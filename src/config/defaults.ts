@@ -1,3 +1,4 @@
+import type { SurvivalSettings } from '../sim/survival'
 import type { Moveset } from '../sim/moveset'
 import type { HazardDef } from '../sim/hazards'
 import type { ClipMap, ClipRef } from '../sim/animation'
@@ -205,6 +206,8 @@ export interface GameConfig {
   }
   /** Points, combos and level grades. */
   scoring: ScoringSettings
+  /** Endless waves in one arena, started from the menu (see src/sim/survival.ts). */
+  survival: SurvivalSettings
   /** Game flow rules. */
   rules: {
     lives: number

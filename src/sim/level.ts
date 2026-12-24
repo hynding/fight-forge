@@ -23,6 +23,8 @@ export interface SpawnDef {
 
 export interface Wave {
   enemies: SpawnDef[]
+  /** The most of them on the stage at once; the rest come in as others fall (default: no limit). */
+  maxAlive?: number
 }
 
 export type Trigger =
@@ -305,8 +307,10 @@ export const stepLevel = (rt: LevelRuntime, input: LevelStepInput, dt: number): 
 
   for (const enc of rt.encounters) {
     for (const q of enc.queue) q.delayLeft -= dt
-    const ready = enc.queue.filter((q) => q.delayLeft <= 1e-9)
-    enc.queue = enc.queue.filter((q) => q.delayLeft > 1e-9)
+    const limit = enc.trigger.waves[enc.waveIndex].maxAlive
+    let room = limit === undefined ? Infinity : limit - enc.spawned.filter((id) => input.isAlive(id)).length
+    const ready = enc.queue.filter((q) => q.delayLeft <= 1e-9 && room-- > 0)
+    enc.queue = enc.queue.filter((q) => !ready.includes(q))
     // Enemies spawned this step count as alive: the caller's view of who is
     // alive may predate them (a wave with no delays spawns and checks at once).
     const fresh = ready.map((q) => input.spawn(q.def, enc.trigger.x))

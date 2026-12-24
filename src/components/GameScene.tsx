@@ -26,6 +26,7 @@ import { SimLoopDriver } from '../sim/SimLoopDriver'
 import type { FighterRuntime } from '../sim/fighter'
 import { createStageView } from '../sim/stage'
 import { levelLength } from '../sim/level'
+import { survivalLevel } from '../sim/survival'
 import { Pickups } from './Pickups'
 import { LevelDirector } from './LevelDirector'
 import type { SummonRequest } from '../sim/boss'
@@ -53,12 +54,18 @@ export const GameScene = () => {
   // The scene remounts for each level (keyed on gameId), so read the level once.
   const config = getConfig()
   const [LEVEL] = useState(() => {
-    const { sandbox, levelIndex } = useGameStore.getState()
+    const { sandbox, survival, levelIndex } = useGameStore.getState()
     if (sandbox) return sandbox
+    if (survival) return survivalLevel(config.survival)
     const levels = getLevels()
     return levels[levelIndex] ?? levels[0]
   })
   const STAGE_LENGTH = levelLength(LEVEL)
+  // Survival is fought in the middle of its arena, so enemies come from both sides.
+  const [SPAWN] = useState((): [number, number, number] => {
+    const [x, y, z] = config.player.spawnPosition
+    return [useGameStore.getState().survival ? STAGE_LENGTH / 2 : x, y, z]
+  })
   // The registry guarantees the level's theme exists.
   const THEME = config.themes[LEVEL.theme]
   const enemyRefs = useRef<Map<string, RefObject<RapierRigidBody>>>(new Map())
@@ -73,12 +80,12 @@ export const GameScene = () => {
   const [players] = useState(() =>
     createScenePlayers(
       useGameStore.getState().players.map((p) => p.slot),
-      config.player.spawnPosition
+      SPAWN
     )
   )
   const lightRef = useRef<DirectionalLight>(null)
   // Horizontal camera state, shared by the camera, the player's screen bounds, and the spawner.
-  const [view] = useState(() => createStageView(config.player.spawnPosition[0]))
+  const [view] = useState(() => createStageView(SPAWN[0]))
   // Every fighter's live runtime (moves, reactions, facing) by name, for combat.
   // Fighters register themselves; mutable, so no re-render sits between a move and its hit.
   const [runtimes] = useState(() => new Map<string, FighterRuntime>())

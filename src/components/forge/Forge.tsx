@@ -29,6 +29,7 @@ import { MoveTools } from './MoveTools'
 import { ProjectileTools } from './ProjectileTools'
 import { WeaponTools } from './WeaponTools'
 import { SoundTools } from './SoundTools'
+import { SurvivalTools } from './SurvivalTools'
 import { PackInfoTools } from './PackInfoTools'
 import { PublishTools } from './PublishTools'
 import { apiEnabled } from '../../net/api'
@@ -439,6 +440,7 @@ export const Forge = () => {
             )}
             {node.group === 'pack' && <PackInfoTools pack={pack} save={(wp) => put(wp)} onError={(text) => setMessage({ text, error: true })} />}
             {node.group === 'pack' && apiEnabled() && <PublishTools key={pack.id} pack={pack} save={(wp) => put(wp)} invalid={errors.length > 0} />}
+            {node.key === 'settings/survival' && <SurvivalTools pack={pack} node={node} />}
             {node.key === 'settings/input' && <BindingsTools key={node.key} pack={pack} node={node} save={(wp) => put(wp)} />}
             {node.group === 'levels' && (
               <div style={{ marginTop: '10px' }}>

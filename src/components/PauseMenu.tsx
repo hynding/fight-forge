@@ -3,6 +3,7 @@ import { useGameStore } from '../store/gameStore'
 import type { InputManager } from '../input/InputManager'
 import { getBindings } from '../content/bindings'
 import { actionLabel } from '../sim/input'
+import { saveSurvivalRun } from './saveSurvival'
 import { VolumeControls } from './VolumeControls'
 
 export const PauseMenu = ({ input }: { input: InputManager }) => {
@@ -22,6 +23,8 @@ export const PauseMenu = ({ input }: { input: InputManager }) => {
 
   const handleReturnToMenu = () => {
     togglePause()
+    // A survival run counts however it ends.
+    saveSurvivalRun()
     useGameStore.getState().quitRun()
   }
 

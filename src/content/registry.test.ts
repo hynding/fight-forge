@@ -638,6 +638,22 @@ describe('key bindings', () => {
     expect(build(defaultPack(), old).settings.feel.ko).toEqual(DEFAULT_CONFIG.feel.ko)
   })
 
+  it('gives a v17 pack the default survival, and checks what a pack\'s own names', () => {
+    expect(build(defaultPack(), { ...addon({}), schemaVersion: 17 }).settings.survival).toEqual(DEFAULT_CONFIG.survival)
+    const survival = {
+      ...DEFAULT_CONFIG.survival,
+      theme: 'nope',
+      enemies: [{ type: 'GHOST', cost: 1, fromWave: 2 }],
+      bosses: { every: 5, types: ['BASIC'], budget: 0.5 },
+    }
+    const result = buildRegistry([defaultPack(), addon({ settings: { survival } })])
+    expect(result.ok ? [] : result.errors.map((e) => e.path)).toEqual([
+      'settings.survival.theme',
+      'settings.survival.enemies[0].type',
+      'settings.survival.enemies',
+      'settings.survival.bosses.types[0]',
+    ])
+  })
   it('gives a v14 pack\'s scoring combos and grades, keeping its own points', () => {
     const old = { ...addon({ settings: { scoring: { enemyKill: 7 } } }), schemaVersion: 14 }
     expect(build(defaultPack(), old).settings.scoring).toEqual({ ...DEFAULT_CONFIG.scoring, enemyKill: 7 })
@@ -720,7 +736,7 @@ describe('key bindings', () => {
 describe('themes and props', () => {
   it('ships a theme for each default level', () => {
     const reg = build(defaultPack())
-    expect(reg.ids('theme').sort()).toEqual(['default', 'docks', 'foundry'])
+    expect(reg.ids('theme').sort()).toEqual(['default', 'docks', 'foundry', 'rooftop'])
     expect(reg.levels.map((l) => l.theme)).toEqual(['default', 'docks', 'foundry'])
     expect(reg.themes.default.sky).not.toBe(reg.themes.docks.sky)
     expect(reg.ids('prop')).toEqual(expect.arrayContaining(['crate', 'barrel', 'wall', 'platform']))
