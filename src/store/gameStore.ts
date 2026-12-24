@@ -117,6 +117,15 @@ export interface LevelProgress {
   bossTime: number | null
   /** The grade and score; set when it's complete. */
   result: LevelResult | null
+  /** The survival run, when one is being played. */
+  survival: SurvivalProgress | null
+}
+
+/** A survival run: the wave under way (or just cleared, in a breather), and the seconds survived. */
+export interface SurvivalProgress {
+  wave: number
+  phase: 'breather' | 'fight'
+  time: number
 }
 
 export interface BossProgress {
@@ -140,6 +149,7 @@ const INITIAL_LEVEL_PROGRESS: LevelProgress = {
   bossIntro: false,
   bossTime: null,
   result: null,
+  survival: null,
 }
 
 interface GameState {
@@ -171,6 +181,8 @@ interface GameState {
   levelIndex: number
   /** A Forge sandbox fight, played instead of the active levels; leaving it returns to the Forge. */
   sandbox: Level | null
+  /** Playing survival (the content's `survival` arena) instead of the levels: one set of lives, no continues. */
+  survival: boolean
   /** A sandbox boss starts with this fraction of its health (the Forge's "from phase N"). */
   sandboxBossHealth: number
   /** A sandbox player starts holding this weapon (the Forge's "Fight with it"). */
@@ -224,6 +236,8 @@ interface GameState {
   resetGame: () => void
   /** Starts a new run at a level (from the menu); goes through the loading screen. */
   startRun: (levelIndex: number) => void
+  /** Starts a survival run; goes through the loading screen. */
+  startSurvival: () => void
   /** Starts a Forge sandbox fight in a generated level (through the loading screen). */
   /** `players` defaults to the Forge's "2 players" toggle. */
   startSandbox: (level: Level, origin?: PlaytestOrigin, opts?: { bossHealth?: number; weapon?: string; players?: number }) => void
@@ -341,6 +355,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   contentError: null,
   levelIndex: 0,
   sandbox: null,
+  survival: false,
   sandboxBossHealth: 1,
   sandboxWeapon: null,
   playtest: null,
@@ -493,6 +508,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     set((state) => ({
       ...freshLevel(state),
       ...freshRun(state),
+      ...(state.survival ? { continuesLeft: 0 } : {}),
       // Keep a menu screen; restarting from the game goes back to playing.
       gameScreen: state.gameScreen === 'menu' || state.gameScreen === 'forge' || state.gameScreen === 'gallery' ? state.gameScreen : 'playing',
       editing: false,
@@ -504,6 +520,20 @@ export const useGameStore = create<GameState>((set, get) => ({
       ...freshRun(state),
       levelIndex: Math.max(0, Math.min(getLevels().length - 1, levelIndex)),
       sandbox: null,
+      survival: false,
+      playtest: null,
+      editing: false,
+      gameScreen: 'loading',
+    })),
+
+  startSurvival: () =>
+    set((state) => ({
+      ...freshLevel(state),
+      ...freshRun(state),
+      continuesLeft: 0,
+      levelIndex: 0,
+      sandbox: null,
+      survival: true,
       playtest: null,
       editing: false,
       gameScreen: 'loading',
@@ -520,6 +550,7 @@ export const useGameStore = create<GameState>((set, get) => ({
           : [freshPlayer(1)],
       levelIndex: 0,
       sandbox: level,
+      survival: false,
       sandboxBossHealth: opts?.bossHealth ?? 1,
       sandboxWeapon: opts?.weapon ?? null,
       playtest: origin ?? null,
@@ -539,6 +570,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       players: [freshPlayer(1)],
       gameScreen: state.sandbox ? 'forge' : 'menu',
       sandbox: null,
+      survival: false,
       playtest: null,
       editing: false,
     })),

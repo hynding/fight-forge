@@ -9,6 +9,7 @@ import { sceneProbe } from '../sim/probe'
 import { FRAME_BUDGET_MS, type PerfSnapshot } from '../sim/perf'
 import { BossBar } from './BossBar'
 import { ComboCounter } from './ComboCounter'
+import { SurvivalBanner, SurvivalResults } from './SurvivalHud'
 import { LevelResults } from './LevelResults'
 
 const ResultRow = ({ label, value }: { label: string; value: ReactNode }) => (
@@ -139,6 +140,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
   const nextLevel = useGameStore((state) => state.nextLevel)
   const startRun = useGameStore((state) => state.startRun)
   const sandbox = useGameStore((state) => state.sandbox !== null)
+  const survival = useGameStore((state) => state.survival)
   const weapon = p1?.weapon ?? null
   const weaponDef = weapon ? getConfig().weapons[weapon.id] : undefined
   const lastLevel = sandbox || levelIndex >= getLevels().length - 1
@@ -267,12 +269,13 @@ export const HUD = ({ input }: { input: InputManager }) => {
 
       {/* Level and fight progress */}
       <div style={{ fontSize: '16px', marginBottom: '10px' }}>
-        {sandbox ? 'FORGE SANDBOX' : `LEVEL ${levelIndex + 1}/${getLevels().length}: ${level.levelName.toUpperCase()}`}
+        {sandbox ? 'FORGE SANDBOX' : survival ? `SURVIVAL: ${level.levelName.toUpperCase()}` : `LEVEL ${levelIndex + 1}/${getLevels().length}: ${level.levelName.toUpperCase()}`}
         {level.waveLabel && ` | ${level.waveLabel.toUpperCase()}`}
         {` | ENEMIES: ${enemies.length}`}
       </div>
 
       <BossBar />
+      <SurvivalBanner />
       <ComboCounter slot={1} />
       {two && <ComboCounter slot={2} />}
 
@@ -325,6 +328,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
           >
             {isGameOver ? 'GAME OVER' : sandbox ? 'SANDBOX CLEAR' : lastLevel ? 'ALL LEVELS CLEAR!' : 'LEVEL COMPLETE'}
           </h1>
+          {isGameOver && survival && <SurvivalResults />}
           {level.result && <LevelResults result={level.result} />}
           <table style={{ margin: '0 auto 30px', fontSize: '20px', borderSpacing: '24px 6px' }}>
             <tbody>
@@ -369,7 +373,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
             )}
             {isGameOver && (
               <MenuButton primary={continuesLeft === 0} onClick={resetGame}>
-                RESTART LEVEL
+                {survival ? 'TRY AGAIN' : 'RESTART LEVEL'}
               </MenuButton>
             )}
             <MenuButton onClick={handleReturnToMenu}>{sandbox ? 'BACK TO FORGE' : 'MAIN MENU'}</MenuButton>

@@ -4,6 +4,7 @@ import { getConfig, getLevels } from '../content/active'
 import { contentKey } from '../content/library'
 import { formatTime } from '../utils/format'
 import { loadRecords, recordKey, type LevelRecord } from '../score/records'
+import { loadSurvivalRecords, survivalKey } from '../score/survival'
 import { PackPanel } from './PackPanel'
 import { apiEnabled } from '../net/api'
 import { ControlsPanel } from './ControlsPanel'
@@ -33,6 +34,7 @@ export const StartMenu = () => {
 
   const records = loadRecords()
   const content = contentKey()
+  const survivalBest = loadSurvivalRecords()[survivalKey(content, expectedPlayers)]
 
   // startRun goes to the loading screen, which advances to 'playing' when loaded.
   const handleStartGame = () => startRun(0)
@@ -55,7 +57,7 @@ export const StartMenu = () => {
     }}>
       {/* Title */}
       <div style={{
-        marginBottom: '60px',
+        marginBottom: '36px',
         textAlign: 'center',
       }}>
         <h1 style={{
@@ -130,6 +132,33 @@ export const StartMenu = () => {
         START GAME
       </button>
 
+      {getConfig().survival.enabled && (
+        <button
+          onClick={() => useGameStore.getState().startSurvival()}
+          disabled={contentError !== null}
+          title="Endless waves: how long can you last?"
+          style={{
+            marginTop: '18px',
+            padding: '10px 36px',
+            fontSize: '16px',
+            fontFamily: 'monospace',
+            letterSpacing: '3px',
+            backgroundColor: 'transparent',
+            color: '#ffdd44',
+            border: '2px solid #ffdd44',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          SURVIVAL
+          {survivalBest && (
+            <div data-testid="survival-best" style={{ marginTop: '4px', fontSize: '12px', letterSpacing: 0 }}>
+              BEST: WAVE {survivalBest.wave} · {survivalBest.score}
+            </div>
+          )}
+        </button>
+      )}
+
       <button
         onClick={() => setGameScreen('forge')}
         style={{
@@ -169,7 +198,7 @@ export const StartMenu = () => {
       )}
 
       {/* Level select */}
-      <div style={{ marginTop: '40px', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+      <div style={{ marginTop: '28px', textAlign: 'center', position: 'relative', zIndex: 1 }}>
         <div style={{ fontSize: '14px', color: '#888888', letterSpacing: '3px', marginBottom: '12px' }}>
           LEVEL SELECT
         </div>

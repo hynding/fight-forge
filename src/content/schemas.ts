@@ -11,7 +11,7 @@ import { DIRECTIONS, MOVESET_ACTIONS, SITUATIONS } from '../sim/moveset'
 import { GAMEPAD_INPUTS, INPUT_ACTIONS, MOUSE_INPUTS, RAW_PAD_INPUT, type InputAction } from '../sim/input'
 
 /** The pack format version this build reads. Bump it with a migration (M2.3). */
-export const SCHEMA_VERSION = 17
+export const SCHEMA_VERSION = 18
 
 // ---------------------------------------------------------------- primitives
 
@@ -390,6 +390,21 @@ export const weaponSchema = z
 /** A keyboard map: action to lowercase `KeyboardEvent.key` values. */
 const keyMap = actionMap(z.string().min(1).refine((k) => k === k.toLowerCase(), 'keys must be lowercase'))
 
+export const propPlacementSchema = z
+  .object({ prop: idSchema, at: nonNegative, depth: fraction.optional(), y: nonNegative.optional() })
+  .strict()
+
+/** What a run of hazards is made of, wherever it starts. */
+const hazardRunFields = {
+  hazard: idSchema,
+  every: positive,
+  delay: nonNegative.optional(),
+  count: z.number().int().positive().optional(),
+  from: z.enum(['right', 'left', 'both']).optional(),
+  aim: z.enum(['anywhere', 'players']).optional(),
+  depths: z.array(fraction).optional(),
+}
+
 export const settingsSchema = z
   .object({
     physics: z.object({ gravity: vec3 }).strict(),
@@ -509,6 +524,29 @@ export const settingsSchema = z
             c: nonNegative,
           })
           .strict(),
+      })
+      .strict(),
+    /** Endless waves in one arena, from the start menu. */
+    survival: z
+      .object({
+        enabled: z.boolean(),
+        name: z.string().min(1),
+        theme: idSchema,
+        music: idSchema.optional(),
+        length: finite.min(30),
+        props: z.array(propPlacementSchema),
+        breather: nonNegative,
+        budget: z.object({ start: positive, perWave: nonNegative }).strict(),
+        maxEnemies: z.number().int().min(1),
+        maxAlive: z.number().int().min(1),
+        healthPerWave: nonNegative,
+        maxShare: unit,
+        spawnGap: nonNegative,
+        enemies: z.array(z.object({ type: idSchema, cost: positive, fromWave: z.number().int().min(1) }).strict()).min(1),
+        bosses: z.object({ every: z.number().int().min(1), types: z.array(idSchema), budget: unit, music: idSchema.optional() }).strict(),
+        hazards: z.object({ every: z.number().int().min(1), options: z.array(z.object(hazardRunFields).strict()) }).strict(),
+        drops: z.array(z.object({ pickup: idSchema, every: z.number().int().min(1) }).strict()),
+        waveBonus: nonNegative,
       })
       .strict(),
     rules: z
@@ -662,13 +700,9 @@ export const propSchema = z
   })
   .strict()
 
-export const propPlacementSchema = z
-  .object({ prop: idSchema, at: nonNegative, depth: fraction.optional(), y: nonNegative.optional() })
-  .strict()
-
 // ------------------------------------------------------------------- levels
 
-export const waveSchema = z.object({ enemies: z.array(spawnSchema).min(1) }).strict()
+export const waveSchema = z.object({ enemies: z.array(spawnSchema).min(1), maxAlive: z.number().int().positive().optional() }).strict()
 
 export const triggerSchema = z.discriminatedUnion('kind', [
   z
@@ -690,19 +724,7 @@ export const triggerSchema = z.discriminatedUnion('kind', [
       endsLevel: z.boolean().optional(),
     })
     .strict(),
-  z
-    .object({
-      kind: z.literal('hazard'),
-      at: nonNegative,
-      hazard: idSchema,
-      every: positive,
-      delay: nonNegative.optional(),
-      count: z.number().int().positive().optional(),
-      from: z.enum(['right', 'left', 'both']).optional(),
-      aim: z.enum(['anywhere', 'players']).optional(),
-      depths: z.array(fraction).optional(),
-    })
-    .strict(),
+  z.object({ kind: z.literal('hazard'), at: nonNegative, ...hazardRunFields }).strict(),
 ])
 
 export const levelItemSchema = z.object({ at: nonNegative, pickup: idSchema, depth: fraction.optional() }).strict()

@@ -25,6 +25,10 @@ export interface StageView {
   halfWidthSlope: number
   /** While set (a level's screen lock), the camera holds at this X. */
   lockX: number | null
+  /** A locked fight is on. The same as `lockX` being set, but for survival, which holds the camera between fights too. */
+  inFight: boolean
+  /** Where the camera, and player 1, start. */
+  startX: number
 }
 
 export const createStageView = (cameraX: number, halfWidth = 10): StageView => ({
@@ -34,6 +38,8 @@ export const createStageView = (cameraX: number, halfWidth = 10): StageView => (
   halfWidthZ: 0,
   halfWidthSlope: 0,
   lockX: null,
+  inFight: false,
+  startX: cameraX,
 })
 
 /** The visible half width at depth `z` (narrower toward the camera, in perspective). */

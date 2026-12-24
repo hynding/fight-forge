@@ -74,6 +74,7 @@ export const SETTINGS_SECTIONS = [
   'camera',
   'stage',
   'scoring',
+  'survival',
   'rules',
   'coop',
   'input',
@@ -516,6 +517,25 @@ export const checkReferences = (reg: ContentRegistry): ContentError[] => {
     expect('pickup', p.breakable?.drop?.pickup, `prop:${id}`, `props.${id}.breakable.drop.pickup`)
     expect('weapon', p.liftable, `prop:${id}`, `props.${id}.liftable`)
   }
+
+  const survival = reg.settings.survival
+  const inSurvival = (kind: ContentKind, id: string | undefined, path: string) => expect(kind, id, 'settings:survival', `settings.survival.${path}`)
+  inSurvival('theme', survival.theme, 'theme')
+  inSurvival('music', survival.music, 'music')
+  inSurvival('music', survival.bosses.music, 'bosses.music')
+  survival.props.forEach((p, i) => {
+    inSurvival('prop', p.prop, `props[${i}].prop`)
+    if (p.at > survival.length) err('settings:survival', `settings.survival.props[${i}].at`, `${p.at} is past the arena's length ${survival.length}`)
+  })
+  survival.enemies.forEach((e, i) => inSurvival('enemyType', e.type, `enemies[${i}].type`))
+  if (!survival.enemies.some((e) => e.fromWave <= 1)) err('settings:survival', 'settings.survival.enemies', 'nobody can come in wave 1 (give an enemy "from wave" 1)')
+  survival.bosses.types.forEach((type, i) => {
+    inSurvival('enemyType', type, `bosses.types[${i}]`)
+    const boss = reg.get(`enemyType:${type}`)
+    if (boss && !boss.boss) err('settings:survival', `settings.survival.bosses.types[${i}]`, `"${type}" isn't a boss (it has no boss block)`)
+  })
+  survival.hazards.options.forEach((h, i) => inSurvival('hazard', h.hazard, `hazards.options[${i}].hazard`))
+  survival.drops.forEach((d, i) => inSurvival('pickup', d.pickup, `drops[${i}].pickup`))
 
   reg.levels.forEach((level) => {
     const origin = `level:${level.id}`

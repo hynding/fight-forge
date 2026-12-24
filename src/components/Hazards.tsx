@@ -46,7 +46,7 @@ export const Hazards = ({ world, view, players, runtimes, enemyRefs, stageLength
         halfWidth: view.halfWidth,
         stageLength,
         depthBand: config.stage.depthBand,
-        locked: view.lockX !== null,
+        locked: view.inFight,
         players: activePlayerIds().flatMap((id) => {
           const p = players.positions.get(id)
           return p ? [{ x: p.x, z: p.z }] : []

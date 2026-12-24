@@ -15,12 +15,15 @@ import { feelBossKo, feelBusy } from '../sim/feel'
 import type { SummonRequest } from '../sim/boss'
 import type { FighterRuntime } from '../sim/fighter'
 import { startHazards, type HazardWorld } from '../sim/hazards'
+import { createSurvivalRuntime, stepSurvival, waveHealth, type SurvivalEvent } from '../sim/survival'
 import { hurtEnemy } from './enemyDamage'
 
 // The "GO →" prompt hides once the player has walked this far past the
 // released lock, or after this long.
 const GO_PROMPT_DISTANCE = 4
 const GO_PROMPT_SECONDS = 4
+// Between the pickups left after a survival wave.
+const DROP_GAP = 2
 
 // The timestamp prefix keeps ids unique even if a dev hot reload resets the counter.
 let enemyIdCounter = 0
@@ -57,6 +60,8 @@ export const LevelDirector = ({
   enemyRefs,
 }: LevelDirectorProps) => {
   const [rt] = useState(() => createLevelRuntime(level))
+  // A survival run hands the level runtime its waves one at a time.
+  const [survival] = useState(() => (useGameStore.getState().survival ? createSurvivalRuntime(getConfig().survival, Math.random().toString(36)) : null))
   const go = useRef<{ fromX: number; timeLeft: number } | null>(null)
   // The loop starts at 0 with each level (the scene remounts), so its time is the level time.
   const loop = useSimLoop()
@@ -83,7 +88,8 @@ export const LevelDirector = ({
     const id = nextEnemyId()
     // Tougher with two players in (`coop.enemyHealth`), so waves stay the same.
     const crowd = coopHealthScale(activePlayerIds().length, getConfig().coop.enemyHealth)
-    const maxHealth = scaledHealth(getConfig().enemyTypes[def.type].maxHealth, getConfig().rules.difficulty.enemyHealth * crowd)
+    const tougher = survival ? waveHealth(getConfig().survival, survival.wave) : 1
+    const maxHealth = scaledHealth(getConfig().enemyTypes[def.type].maxHealth, getConfig().rules.difficulty.enemyHealth * crowd * tougher)
     // The Forge can start a sandbox boss part-way down, at a later phase.
     const { sandbox, sandboxBossHealth } = useGameStore.getState()
     const start = sandbox && getConfig().enemyTypes[def.type].boss ? Math.max(1, Math.round(maxHealth * sandboxBossHealth)) : maxHealth
@@ -119,6 +125,20 @@ export const LevelDirector = ({
     )
   }, [level])
 
+  const survivalEvent = (e: SurvivalEvent) => {
+    const store = useGameStore.getState()
+    if (e.kind === 'start') return
+    store.addScore(e.bonus)
+    playSound(getConfig().audio.clear)
+    // The reward lies in a row across the screen; one still there isn't doubled.
+    const [z0, z1] = getConfig().stage.depthBand
+    e.drops.forEach((pickup, i) => {
+      if (store.pickups.some((p) => p.pickup === pickup)) return
+      const x = view.cameraX + (i - (e.drops.length - 1) / 2) * DROP_GAP
+      store.spawnPickup({ id: `survival-${e.wave}-${i}`, pickup, x, z: (z0 + z1) / 2 })
+    })
+  }
+
   useSimSystem('level', SYSTEM_ORDER.level, (dt) => {
     // The level script follows the player furthest along.
     const x = leadX(activePlayerIds().flatMap((id) => players.positions.get(id)?.x ?? []))
@@ -126,6 +146,15 @@ export const LevelDirector = ({
     const player = { x }
     const store = useGameStore.getState()
     const alive = new Set(store.enemies.map((e) => e.id))
+
+    if (survival) {
+      view.lockX = view.startX
+      for (const e of stepSurvival(survival, rt, getConfig().survival, dt)) survivalEvent(e)
+      const shown = store.levelProgress.survival
+      const time = Math.floor(loop.time)
+      if (shown?.wave !== survival.wave || shown.phase !== survival.phase || shown.time !== time)
+        store.setLevelProgress({ survival: { wave: survival.wave, phase: survival.phase, time } })
+    }
 
     const events = stepLevel(
       rt,
@@ -144,10 +173,13 @@ export const LevelDirector = ({
 
     for (const e of events) {
       if (e.kind === 'lock') {
-        view.lockX = e.x
+        view.inFight = true
+        if (!survival) view.lockX = e.x
         go.current = null
         store.setLevelProgress({ goPrompt: false })
       } else if (e.kind === 'unlock') {
+        view.inFight = false
+        if (survival) continue
         view.lockX = null
         go.current = { fromX: player.x, timeLeft: GO_PROMPT_SECONDS }
         store.setLevelProgress({ goPrompt: true })
@@ -192,7 +224,7 @@ export const LevelDirector = ({
     if (store.levelProgress.boss) return
     // HUD wave label: the locked fight's progress, if any.
     const locked = rt.encounters.find((enc) => enc.trigger.lock)
-    const label = locked ? `Wave ${locked.waveIndex + 1}/${locked.trigger.waves.length}` : null
+    const label = survival ? (survival.wave > 0 ? `Wave ${survival.wave}` : null) : locked ? `Wave ${locked.waveIndex + 1}/${locked.trigger.waves.length}` : null
     if (label !== store.levelProgress.waveLabel) store.setLevelProgress({ waveLabel: label })
 
     if (go.current) {

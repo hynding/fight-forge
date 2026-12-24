@@ -68,7 +68,7 @@ export const Player = forwardRef<RapierRigidBody, PlayerProps>(({ slot, players,
     const at = partner()
     if (at) return [dropInX(at.x, view.cameraX, gap), P.spawnPosition[1], at.z]
     const started = [...players.refs.values()].some((r) => r.current)
-    return started ? [view.cameraX, P.spawnPosition[1], 0] : [P.spawnPosition[0] + (slot - 1) * gap, P.spawnPosition[1], P.spawnPosition[2]]
+    return started ? [view.cameraX, P.spawnPosition[1], 0] : [view.startX + (slot - 1) * gap, P.spawnPosition[1], P.spawnPosition[2]]
   })
   // Visual only (attack tint); gameplay reads `runtime.move`.
   const [isAttacking, setIsAttacking] = useState(false)

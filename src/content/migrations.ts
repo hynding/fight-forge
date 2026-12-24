@@ -213,6 +213,8 @@ export const MIGRATIONS: MigrationTable = {
   15: (pack) => pack,
   // v17: the `hazards` record and a level's `hazard` triggers are new and optional.
   16: (pack) => pack,
+  // v18: `survival` settings are new (a pack without them inherits the default pack's); a wave's `maxAlive` is optional.
+  17: (pack) => pack,
 }
 
 export type MigrationResult = { ok: true; value: unknown } | { ok: false; message: string }
