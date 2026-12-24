@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useGameStore, type LevelResult } from '../store/gameStore'
+import { fighterNames, useGameStore, type LevelResult } from '../store/gameStore'
 import { getConfig, getLevels } from '../content/active'
 import { contentKey } from '../content/library'
 import { recordKey, saveRecord, type LevelRecord } from '../score/records'
@@ -35,7 +35,7 @@ export const LevelResults = ({ result }: { result: LevelResult }) => {
     const level = getLevels()[s.levelIndex]
     if (s.sandbox || !level || s.levelProgress.time === null) return
     const key = recordKey(contentKey(), level.id, s.players.length)
-    const before = saveRecord(key, { score: result.score, grade: result.grade, time: s.levelProgress.time })
+    const before = saveRecord(key, { score: result.score, grade: result.grade, time: s.levelProgress.time, fighter: fighterNames(s) })
     setOld(before ?? null)
     setIsNew(!before || result.score > before.score)
   }, [result])
@@ -55,7 +55,7 @@ export const LevelResults = ({ result }: { result: LevelResult }) => {
       </div>
       <div style={{ fontSize: '14px', marginTop: '8px', color: isNew ? '#ffd27a' : '#888888' }}>
         {isNew && 'NEW BEST! '}
-        {old && `${isNew ? 'WAS' : 'BEST'} ${old.score} · ${old.grade} · ${formatTime(old.time)}`}
+        {old && `${isNew ? 'WAS' : 'BEST'} ${old.score} · ${old.grade} · ${formatTime(old.time)}${old.fighter ? ` · ${old.fighter}` : ''}`}
       </div>
     </div>
   )

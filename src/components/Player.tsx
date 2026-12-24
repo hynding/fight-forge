@@ -3,6 +3,7 @@ import { RapierRigidBody } from '@react-three/rapier'
 import { playerState, useGameStore } from '../store/gameStore'
 import { playerId } from '../sim/players'
 import { dropInX } from '../sim/coop'
+import { fighterPlayer } from '../sim/fighters'
 import { activePlayerIds, type ScenePlayers } from './scenePlayers'
 import { getConfig } from '../content/active'
 import { useSimLoop, useSimSystem } from '../sim/simContext'
@@ -45,7 +46,10 @@ export const Player = forwardRef<RapierRigidBody, PlayerProps>(({ slot, players,
   // Re-render when packs are reinstalled (a Forge playtest edit), so the steps below see the new tuning.
   useGameStore((state) => state.packs)
   const config = getConfig()
-  const P = config.player
+  const fighter = useGameStore((state) => playerState(state, slot)?.fighter ?? null)
+  const P = useMemo(() => fighterPlayer(config, fighter), [config, fighter])
+  // Player 2 as the same fighter as player 1 wears the co-op colour (or its own look, if the pack has one).
+  const twin = useGameStore((state) => slot === 2 && playerState(state, 1)?.fighter === fighter)
   const movement = useMemo(
     () => ({ walkSpeed: P.walkSpeed, deceleration: P.deceleration, stopSpeed: config.body.stopSpeed }),
     [P.walkSpeed, P.deceleration, config.body.stopSpeed]
@@ -264,9 +268,9 @@ export const Player = forwardRef<RapierRigidBody, PlayerProps>(({ slot, players,
       linearDamping={P.linearDamping}
       movement={movement}
       jumpVelocity={P.jumpVelocity}
-      model={slot === 2 ? (config.coop.p2Model ?? P.model) : P.model}
+      model={(twin && fighter === null && config.coop.p2Model) || P.model}
       colliderHalfExtents={P.colliderHalfExtents}
-      color={slot === 2 ? config.coop.p2Color : P.color}
+      color={twin ? config.coop.p2Color : P.color}
       attackGlow={ATTACK_GLOW}
       health={playerHealth}
       isAttacking={isAttacking}

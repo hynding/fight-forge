@@ -1,5 +1,6 @@
 import type { SurvivalSettings } from '../sim/survival'
 import type { Moveset } from '../sim/moveset'
+import type { FighterDef } from '../sim/fighters'
 import type { HazardDef } from '../sim/hazards'
 import type { ClipMap, ClipRef } from '../sim/animation'
 import type { MoveSet } from '../sim/moves'
@@ -120,6 +121,9 @@ export interface GameConfig {
     stopSpeed: number
   }
   player: {
+    /** The first fighter's name and a line about them, for the start menu. */
+    name?: string
+    blurb?: string
     maxHealth: number
     color: string
     model: ModelRef
@@ -282,6 +286,8 @@ export interface GameConfig {
   weapons: Record<string, WeaponDef>
   /** What the stage itself throws at the fighters: trucks, falling crates. */
   hazards: Record<string, HazardDef>
+  /** Fighters the players can choose besides `player`, by id (only those on offer; see src/sim/fighters.ts). */
+  fighters: Record<string, FighterDef>
   /** Hit-stop, screen shake, sparks, dust and damage numbers. */
   feel: FeelSettings
   /** Which sound plays for each game event. */

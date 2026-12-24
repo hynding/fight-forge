@@ -7,6 +7,7 @@ import { actionLabel, deviceHelp, helpExtras, promptLabel } from '../sim/input'
 import { formatTime } from '../utils/format'
 import { sceneProbe } from '../sim/probe'
 import { FRAME_BUDGET_MS, type PerfSnapshot } from '../sim/perf'
+import { fighterPlayer } from '../sim/fighters'
 import { BossBar } from './BossBar'
 import { ComboCounter } from './ComboCounter'
 import { SurvivalBanner, SurvivalResults } from './SurvivalHud'
@@ -68,6 +69,7 @@ const MenuButton = ({
 /** Player 2's corner: their bars, or how to join (or come back on a continue). */
 const Player2Panel = ({ p2, top }: { p2: PlayerState | undefined; top: number }) => {
   const padLabels = useGameStore((state) => state.padLabels)
+  const def = fighterPlayer(getConfig(), p2?.fighter ?? null)
   const continuesLeft = useGameStore((state) => state.continuesLeft)
   const expected = useGameStore((state) => state.expectedPlayers)
   const config = getConfig()
@@ -84,12 +86,12 @@ const Player2Panel = ({ p2, top }: { p2: PlayerState | undefined; top: number })
     )
   }
   const pct = (p2.health / p2.maxHealth) * 100
-  const def = p2.weapon ? config.weapons[p2.weapon.id] : undefined
+  const weapon = p2.weapon ? config.weapons[p2.weapon.id] : undefined
   const meterMax = config.rules.meter.max
   return (
     <div data-testid="p2-panel" style={box}>
       <div style={{ marginBottom: '5px', color: config.coop.p2Color }}>
-        P2 HEALTH: {p2.health}/{p2.maxHealth}
+        P2 {def.name} HEALTH: {p2.health}/{p2.maxHealth}
       </div>
       <div style={{ width: '220px', height: '22px', backgroundColor: '#333', border: '2px solid #666', overflow: 'hidden', marginLeft: 'auto' }}>
         <div
@@ -102,12 +104,12 @@ const Player2Panel = ({ p2, top }: { p2: PlayerState | undefined; top: number })
           }}
         />
       </div>
-      {config.player.moveset.some((t) => t.cost?.meter) && (
+      {def.moveset.some((t) => t.cost?.meter) && (
         <div style={{ width: '220px', height: '8px', backgroundColor: '#333', border: '2px solid #666', overflow: 'hidden', margin: '4px 0 0 auto' }}>
           <div style={{ width: `${(p2.meter / meterMax) * 100}%`, height: '100%', marginLeft: 'auto', backgroundColor: '#44aaff' }} />
         </div>
       )}
-      {def && <div style={{ marginTop: '4px', fontSize: '12px' }}>🗡 {def.name.toUpperCase()}</div>}
+      {weapon && <div style={{ marginTop: '4px', fontSize: '12px' }}>🗡 {weapon.name.toUpperCase()}</div>}
       <div style={{ marginTop: '6px', fontSize: '18px' }}>
         SCORE: {p2.score} | LIVES: {p2.lives}
       </div>
@@ -122,6 +124,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
   const p1 = useGameStore((state) => playerState(state, 1))
   const p2 = useGameStore((state) => playerState(state, 2))
   const two = !!p2
+  const def = fighterPlayer(getConfig(), p1?.fighter ?? null)
   const playerHealth = p1?.health ?? 0
   const playerMaxHealth = p1?.maxHealth ?? 1
   const meter = p1?.meter ?? 0
@@ -201,7 +204,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
       {/* Health Bar */}
       <div style={{ marginBottom: '10px' }}>
         <div style={{ fontSize: '14px', marginBottom: '5px' }}>
-          {two ? 'P1 ' : ''}HEALTH: {playerHealth}/{playerMaxHealth}
+          {two ? 'P1 ' : ''}{def.name ? `${def.name} ` : ''}HEALTH: {playerHealth}/{playerMaxHealth}
         </div>
         <div style={{
           width: '300px',
@@ -221,7 +224,7 @@ export const HUD = ({ input }: { input: InputManager }) => {
       </div>
 
       {/* Meter: shown when some move spends it */}
-      {getConfig().player.moveset.some((t) => t.cost?.meter) && (
+      {def.moveset.some((t) => t.cost?.meter) && (
         <div style={{ marginBottom: '10px' }}>
           <div style={{ fontSize: '12px', marginBottom: '3px' }}>
             METER{meter >= getConfig().rules.meter.max ? ' MAX' : ''}

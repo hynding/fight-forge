@@ -11,6 +11,7 @@ import pickups from '../../content/default/pickups.json'
 import themes from '../../content/default/themes.json'
 import props from '../../content/default/props.json'
 import hazards from '../../content/default/hazards.json'
+import fighters from '../../content/default/fighters.json'
 import projectiles from '../../content/default/projectiles.json'
 import weapons from '../../content/default/weapons.json'
 import sounds from '../../content/default/sounds.json'
@@ -29,6 +30,7 @@ export const defaultPack = (): Record<string, unknown> => ({
   props,
   projectiles,
   hazards,
+  fighters,
   weapons,
   sounds,
   music,

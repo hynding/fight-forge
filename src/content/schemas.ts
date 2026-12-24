@@ -11,7 +11,7 @@ import { DIRECTIONS, MOVESET_ACTIONS, SITUATIONS } from '../sim/moveset'
 import { GAMEPAD_INPUTS, INPUT_ACTIONS, MOUSE_INPUTS, RAW_PAD_INPUT, type InputAction } from '../sim/input'
 
 /** The pack format version this build reads. Bump it with a migration (M2.3). */
-export const SCHEMA_VERSION = 18
+export const SCHEMA_VERSION = 19
 
 // ---------------------------------------------------------------- primitives
 
@@ -394,6 +394,22 @@ export const propPlacementSchema = z
   .object({ prop: idSchema, at: nonNegative, depth: fraction.optional(), y: nonNegative.optional() })
   .strict()
 
+/** A fighter to choose: what it changes about the `player` settings; see src/sim/fighters.ts. */
+export const fighterSchema = z
+  .object({
+    name: z.string().min(1),
+    blurb: z.string().optional(),
+    model: modelRefSchema.optional(),
+    color: color.optional(),
+    colliderHalfExtents: halfExtents.optional(),
+    maxHealth: positive.optional(),
+    walkSpeed: nonNegative.optional(),
+    jumpVelocity: nonNegative.optional(),
+    moveset: z.array(moveTriggerSchema).min(1).optional(),
+    grabHold: positive.optional(),
+  })
+  .strict()
+
 /** What a run of hazards is made of, wherever it starts. */
 const hazardRunFields = {
   hazard: idSchema,
@@ -418,6 +434,9 @@ export const settingsSchema = z
       .strict(),
     player: z
       .object({
+        /** The first fighter's name and a line about them, for the start menu. */
+        name: z.string().min(1).optional(),
+        blurb: z.string().optional(),
         maxHealth: positive,
         color,
         model: modelRefSchema,
@@ -781,6 +800,8 @@ export const packSchema = z
     projectiles: z.record(idSchema, projectileSchema).default({}),
     weapons: z.record(idSchema, weaponSchema).default({}),
     hazards: z.record(idSchema, hazardSchema).default({}),
+    /** Fighters to choose besides the `player` settings. */
+    fighters: z.record(idSchema, fighterSchema).default({}),
     ai: z.record(idSchema, aiBehaviorSchema).default({}),
     enemyTypes: z.record(idSchema, enemyTypeSchema).default({}),
     pickups: z.record(idSchema, pickupSchema).default({}),
@@ -801,6 +822,7 @@ export type MoveDefData = z.infer<typeof moveSchema>
 export type ProjectileDefData = z.infer<typeof projectileSchema>
 export type WeaponDefData = z.infer<typeof weaponSchema>
 export type HazardDefData = z.infer<typeof hazardSchema>
+export type FighterDefData = z.infer<typeof fighterSchema>
 export type AiBehaviorDef = z.infer<typeof aiBehaviorSchema>
 export type PickupDefData = z.infer<typeof pickupSchema>
 export type EnemyTypeData = z.infer<typeof enemyTypeSchema>

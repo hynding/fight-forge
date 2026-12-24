@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { freshPlayer, isFrozen, playerState, useGameStore, type Enemy, type PlayerState } from './gameStore'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fighterNames, freshPlayer, isFrozen, playerDef, playerState, useGameStore, type Enemy, type PlayerState } from './gameStore'
 import { DEFAULT_CONFIG } from '../config/defaults'
 
 const makeEnemy = (id: string, health = 50): Enemy => ({
@@ -472,5 +472,42 @@ describe('survival', () => {
     useGameStore.getState().startSurvival()
     useGameStore.getState().startRun(0)
     expect(useGameStore.getState()).toMatchObject({ survival: false, continuesLeft: DEFAULT_CONFIG.rules.continues })
+  })
+})
+
+describe('fighters', () => {
+  const [quick, big] = Object.keys(DEFAULT_CONFIG.fighters)
+  const pickIs = (picks: Record<number, string | null>) => {
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(picks), setItem: () => {} })
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('starts a run as the picked fighter, and keeps them on a restart', () => {
+    pickIs({ 1: quick })
+    useGameStore.getState().startRun(0)
+    const { maxHealth } = DEFAULT_CONFIG.fighters[quick]
+    expect(p1()).toMatchObject({ fighter: quick, health: maxHealth, maxHealth })
+    expect(playerDef(useGameStore.getState(), 1).walkSpeed).toBe(DEFAULT_CONFIG.fighters[quick].walkSpeed)
+    pickIs({ 1: big })
+    useGameStore.getState().resetGame()
+    expect(p1().fighter).toBe(quick)
+    useGameStore.getState().startRun(0)
+    expect(p1().fighter).toBe(big)
+  })
+  it('gives a player 2 who drops in somebody else, or their own pick', () => {
+    pickIs({ 1: null })
+    useGameStore.getState().startRun(0)
+    useGameStore.getState().setGameScreen('playing')
+    useGameStore.getState().joinPlayer(2, 'keyboard2')
+    expect(playerState(useGameStore.getState(), 2)?.fighter).toBe(quick)
+    expect(fighterNames(useGameStore.getState())).toBe('ACE + WREN')
+    pickIs({ 1: null, 2: null })
+    useGameStore.getState().startRun(0)
+    expect(playerState(useGameStore.getState(), 2)?.fighter).toBeNull()
+  })
+  it('lets the Forge start a sandbox as a fighter', () => {
+    pickIs({})
+    useGameStore.getState().startSandbox({ id: 'x', name: 'x', theme: 'default', segments: [] }, undefined, { fighter: big })
+    expect(p1().fighter).toBe(big)
   })
 })

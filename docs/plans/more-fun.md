@@ -1,6 +1,6 @@
 # Plan: a more fun default game
 
-Status: **accepted** (2026-12-23; Steve asked for a plan for each of six recommendations, then for each to be built in order). Each section is one PR. Each ends with a **review**: the plan checked against the recommendation it came from, and what that check changed.
+Status: **built** (all six, PRs #59 to #64); accepted (2026-12-23: Steve asked for a plan for each of six recommendations, then for each to be built in order). Each section is one PR. Each ends with a **review**: the plan checked against the recommendation it came from, and what that check changed.
 
 The recommendations came from reading the default pack and from scripted test fights in both levels. The roadmap's features are built, but the default game doesn't show them off yet.
 

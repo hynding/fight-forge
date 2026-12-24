@@ -5,6 +5,7 @@ import { contentKey } from '../content/library'
 import { formatTime } from '../utils/format'
 import { loadRecords, recordKey, type LevelRecord } from '../score/records'
 import { loadSurvivalRecords, survivalKey } from '../score/survival'
+import { FighterSelect } from './FighterSelect'
 import { PackPanel } from './PackPanel'
 import { apiEnabled } from '../net/api'
 import { ControlsPanel } from './ControlsPanel'
@@ -16,6 +17,7 @@ const BestLine = ({ record }: { record: LevelRecord | undefined }) =>
   record ? (
     <div data-testid="level-best" style={{ marginTop: '6px', fontSize: '12px', color: '#ffd27a' }}>
       {record.grade} · {record.score} · {formatTime(record.time)}
+      {record.fighter && <> · {record.fighter}</>}
     </div>
   ) : null
 
@@ -50,18 +52,22 @@ export const StartMenu = () => {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      justifyContent: 'center',
+      // Centred while it fits, scrolling when it doesn't.
+      justifyContent: 'safe center',
+      overflowY: 'auto',
+      boxSizing: 'border-box',
+      padding: '16px 0',
       color: 'white',
       fontFamily: 'monospace',
       userSelect: 'none',
     }}>
       {/* Title */}
       <div style={{
-        marginBottom: '36px',
+        marginBottom: '16px',
         textAlign: 'center',
       }}>
         <h1 style={{
-          fontSize: '72px',
+          fontSize: '56px',
           fontWeight: 'bold',
           margin: 0,
           textShadow: '0 0 20px rgba(255, 68, 68, 0.5), 0 0 40px rgba(68, 68, 255, 0.3)',
@@ -70,8 +76,8 @@ export const StartMenu = () => {
           FIGHT FORGE
         </h1>
         <p style={{
-          fontSize: '20px',
-          marginTop: '20px',
+          fontSize: '16px',
+          margin: '6px 0 0',
           color: '#aaaaaa',
           letterSpacing: '4px',
         }}>
@@ -83,7 +89,7 @@ export const StartMenu = () => {
       <ControlsPanel onChange={() => setControlsVersion((v) => v + 1)} />
 
       {/* 1 or 2 players: who's expected (player 2 can drop in either way) */}
-      <div role="radiogroup" aria-label="Players" style={{ display: 'flex', gap: '10px', marginBottom: '18px' }}>
+      <div role="radiogroup" aria-label="Players" style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
         {[1, 2].map((n) => (
           <button
             key={n}
@@ -108,6 +114,8 @@ export const StartMenu = () => {
         ))}
       </div>
 
+      <FighterSelect players={expectedPlayers} />
+
       {/* Play Button */}
       <button
         onClick={handleStartGame}
@@ -115,8 +123,9 @@ export const StartMenu = () => {
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         style={{
-          padding: '20px 60px',
+          padding: '14px 60px',
           fontSize: '24px',
+          flexShrink: 0,
           fontWeight: 'bold',
           backgroundColor: isHovered ? '#ff4444' : 'transparent',
           color: isHovered ? 'white' : '#ff4444',
@@ -132,73 +141,73 @@ export const StartMenu = () => {
         START GAME
       </button>
 
-      {getConfig().survival.enabled && (
-        <button
-          onClick={() => useGameStore.getState().startSurvival()}
-          disabled={contentError !== null}
-          title="Endless waves: how long can you last?"
-          style={{
-            marginTop: '18px',
-            padding: '10px 36px',
-            fontSize: '16px',
-            fontFamily: 'monospace',
-            letterSpacing: '3px',
-            backgroundColor: 'transparent',
-            color: '#ffdd44',
-            border: '2px solid #ffdd44',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          SURVIVAL
-          {survivalBest && (
-            <div data-testid="survival-best" style={{ marginTop: '4px', fontSize: '12px', letterSpacing: 0 }}>
-              BEST: WAVE {survivalBest.wave} · {survivalBest.score}
-            </div>
-          )}
-        </button>
-      )}
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'stretch', justifyContent: 'center', flexWrap: 'wrap', marginTop: '12px' }}>
+        {getConfig().survival.enabled && (
+          <button
+            onClick={() => useGameStore.getState().startSurvival()}
+            disabled={contentError !== null}
+            title="Endless waves: how long can you last?"
+            style={{
+                          padding: '10px 36px',
+              fontSize: '16px',
+              fontFamily: 'monospace',
+              letterSpacing: '3px',
+              backgroundColor: 'transparent',
+              color: '#ffdd44',
+              border: '2px solid #ffdd44',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            SURVIVAL
+            {survivalBest && (
+              <div data-testid="survival-best" style={{ marginTop: '4px', fontSize: '12px', letterSpacing: 0 }}>
+                BEST: WAVE {survivalBest.wave} · {survivalBest.score}
+                {survivalBest.fighter && <> · {survivalBest.fighter}</>}
+              </div>
+            )}
+          </button>
+        )}
 
-      <button
-        onClick={() => setGameScreen('forge')}
-        style={{
-          marginTop: '18px',
-          padding: '8px 24px',
-          fontSize: '14px',
-          fontFamily: 'monospace',
-          letterSpacing: '3px',
-          backgroundColor: 'transparent',
-          color: '#ffd27a',
-          border: '1px solid #ffd27a',
-          borderRadius: '6px',
-          cursor: 'pointer',
-        }}
-      >
-        FORGE: MAKE A PACK
-      </button>
-
-      {apiEnabled() && (
         <button
-          onClick={() => setGameScreen('gallery')}
+          onClick={() => setGameScreen('forge')}
           style={{
-            marginTop: '10px',
-            padding: '8px 24px',
+                      padding: '8px 24px',
             fontSize: '14px',
             fontFamily: 'monospace',
             letterSpacing: '3px',
             backgroundColor: 'transparent',
-            color: '#9fd3ff',
-            border: '1px solid #9fd3ff',
+            color: '#ffd27a',
+            border: '1px solid #ffd27a',
             borderRadius: '6px',
             cursor: 'pointer',
           }}
         >
-          BROWSE PACKS
+          FORGE: MAKE A PACK
         </button>
-      )}
+
+        {apiEnabled() && (
+          <button
+            onClick={() => setGameScreen('gallery')}
+            style={{
+                          padding: '8px 24px',
+              fontSize: '14px',
+              fontFamily: 'monospace',
+              letterSpacing: '3px',
+              backgroundColor: 'transparent',
+              color: '#9fd3ff',
+              border: '1px solid #9fd3ff',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            BROWSE PACKS
+          </button>
+        )}
+      </div>
 
       {/* Level select */}
-      <div style={{ marginTop: '28px', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+      <div style={{ marginTop: '16px', textAlign: 'center', position: 'relative', zIndex: 1 }}>
         <div style={{ fontSize: '14px', color: '#888888', letterSpacing: '3px', marginBottom: '12px' }}>
           LEVEL SELECT
         </div>
@@ -228,13 +237,12 @@ export const StartMenu = () => {
 
       {/* Controls Info */}
       <div style={{
-        position: 'absolute',
-        bottom: '40px',
+        marginTop: '16px',
         textAlign: 'center',
-        fontSize: '14px',
+        fontSize: '13px',
         color: '#888888',
       }}>
-        <div style={{ marginBottom: '10px' }}>
+        <div style={{ marginBottom: '4px' }}>
           <strong>CONTROLS:</strong>
         </div>
         <div>{deviceHelp(getBindings(), inputDevice, padLabels ?? 'xbox', false, helpExtras(getConfig().input.actions))}</div>

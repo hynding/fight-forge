@@ -3,7 +3,7 @@
 // editing the light-attack combo chain.
 
 import { BUNDLE_LIMITS, glbProblem } from '../content/bundle'
-import { getIn, setIn } from './paths'
+import { getIn, setIn, type Path } from './paths'
 import type { ActionSettings } from '../sim/input'
 import type { Moveset } from '../sim/moveset'
 import { baseContent, uniqueId, type PackJson, type WorkspacePack } from './workspace'
@@ -134,10 +134,12 @@ export const comboRoot = (moveset: readonly Json[]): number => {
 
 const playerOf = (json: PackJson): Json => (getIn(json, ['settings', 'player']) ?? baseContent().settings.player) as Json
 
-/** The player's light-attack chain: the combo root's move, then each move's `next`, stopping at a loop or a missing move. */
-export const comboChain = (json: PackJson): string[] => {
+/** A fighter's own settings over the player's, which it takes everything else from. */
+export const effectiveFighter = (json: PackJson, own: Json): Json => ({ ...playerOf(json), ...own })
+
+/** A fighter's (by default the player's) light-attack chain: the combo root's move, then each move's `next`, stopping at a loop or a missing move. */
+export const comboChain = (json: PackJson, moveset = (playerOf(json).moveset ?? []) as Json[]): string[] => {
   const moves = effectiveMoves(json)
-  const moveset = (playerOf(json).moveset ?? []) as Json[]
   const root = comboRoot(moveset)
   const chain: string[] = []
   let id = root >= 0 ? (moveset[root].move as string | undefined) : undefined
@@ -152,19 +154,21 @@ export const comboChain = (json: PackJson): string[] => {
  * Make `chain` the light-attack combo: the combo root's move (a plain attack
  * row, added at the end if there is none) is its first move and each move's
  * `next` the one after (the last has none). Default moves and the player
- * settings it touches are copied into the pack.
+ * settings it touches are copied into the pack. `at` is a fighter other than the
+ * player: where it is in the pack, its own settings and its moveset.
  */
-export const setComboChain = (json: PackJson, chain: string[]): PackJson => {
+export const setComboChain = (json: PackJson, chain: string[], at?: { path: Path; own: Json; moveset: Json[] }): PackJson => {
   if (chain.length === 0) return json
   const moves = effectiveMoves(json)
   let out = json
-  const player = playerOf(json)
-  const moveset = structuredClone((player.moveset ?? []) as Json[])
+  const path = at?.path ?? ['settings', 'player']
+  const player = at?.own ?? playerOf(json)
+  const moveset = structuredClone(at?.moveset ?? ((player.moveset ?? []) as Json[]))
   const root = comboRoot(moveset)
-  if (getIn(json, ['settings', 'player']) === undefined || root < 0 || moveset[root].move !== chain[0]) {
+  if (getIn(json, path) === undefined || root < 0 || moveset[root].move !== chain[0]) {
     if (root < 0) moveset.push({ action: 'attack', move: chain[0] })
     else moveset[root] = { ...moveset[root], move: chain[0] }
-    out = setIn(out, ['settings', 'player'], { ...structuredClone(player), moveset }) as PackJson
+    out = setIn(out, path, { ...structuredClone(player), moveset }) as PackJson
   }
   chain.forEach((id, i) => {
     const move = moves[id]

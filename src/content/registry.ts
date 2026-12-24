@@ -25,6 +25,7 @@ import {
   type PropDefData,
   type ProjectileDefData,
   type WeaponDefData,
+  type FighterDefData,
   type HazardDefData,
   type SoundDefData,
   type MusicDefData,
@@ -43,7 +44,7 @@ export interface ContentError {
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: ContentError[] }
 
 /** Kinds of definitions a reference like `move:jab` can name. */
-export type ContentKind = 'move' | 'ai' | 'enemyType' | 'pickup' | 'theme' | 'prop' | 'projectile' | 'weapon' | 'hazard' | 'sound' | 'music' | 'level' | 'asset'
+export type ContentKind = 'move' | 'ai' | 'enemyType' | 'pickup' | 'theme' | 'prop' | 'projectile' | 'weapon' | 'hazard' | 'fighter' | 'sound' | 'music' | 'level' | 'asset'
 
 interface KindMap {
   move: MoveDefData
@@ -55,6 +56,7 @@ interface KindMap {
   projectile: ProjectileDefData
   weapon: WeaponDefData
   hazard: HazardDefData
+  fighter: FighterDefData
   sound: SoundDefData
   music: MusicDefData
   level: LevelDef
@@ -122,6 +124,7 @@ export interface ContentData {
   projectiles: Readonly<Record<string, ProjectileDefData>>
   weapons: Readonly<Record<string, WeaponDefData>>
   hazards: Readonly<Record<string, HazardDefData>>
+  fighters: Readonly<Record<string, FighterDefData>>
   sounds: Readonly<Record<string, SoundDefData>>
   music: Readonly<Record<string, MusicDefData>>
   /** In play order. */
@@ -144,6 +147,7 @@ export class ContentRegistry {
   readonly projectiles: Readonly<Record<string, ProjectileDefData>>
   readonly weapons: Readonly<Record<string, WeaponDefData>>
   readonly hazards: Readonly<Record<string, HazardDefData>>
+  readonly fighters: Readonly<Record<string, FighterDefData>>
   readonly sounds: Readonly<Record<string, SoundDefData>>
   readonly music: Readonly<Record<string, MusicDefData>>
   readonly levels: readonly LevelDef[]
@@ -162,6 +166,7 @@ export class ContentRegistry {
     this.projectiles = data.projectiles
     this.weapons = data.weapons
     this.hazards = data.hazards
+    this.fighters = data.fighters
     this.sounds = data.sounds
     this.music = data.music
     this.levels = data.levels
@@ -189,6 +194,8 @@ export class ContentRegistry {
         return this.weapons
       case 'hazard':
         return this.hazards
+      case 'fighter':
+        return this.fighters
       case 'sound':
         return this.sounds
       case 'music':
@@ -227,6 +234,15 @@ export class ContentRegistry {
   }
 
   /**
+   * Whether a fighter can be picked: a pack that brings its own `player` isn't
+   * offered fighters from packs before it, which were made to go with another.
+   */
+  offersFighter(id: string): boolean {
+    const order = (ref: string) => this.packs.findIndex((p) => p.id === this.originOf(ref))
+    return order(`fighter:${id}`) >= order('settings:player')
+  }
+
+  /**
    * The content as the runtime `GameConfig` (plus the levels). A gltf model
    * that names a pack asset gets its URL from `assetUrl` (the asset's path by
    * default; bundles map it to a blob URL in M2.3).
@@ -257,6 +273,11 @@ export class ContentRegistry {
       projectiles: { ...this.projectiles },
       weapons: { ...this.weapons },
       hazards: { ...this.hazards },
+      fighters: Object.fromEntries(
+        Object.entries(this.fighters)
+          .filter(([id]) => this.offersFighter(id))
+          .map(([id, { model: own, ...f }]) => [id, own ? { ...f, model: model(own) } : f])
+      ),
       sounds: Object.fromEntries(Object.entries(this.sounds).map(([id, d]) => [id, sound(d)])),
       music: Object.fromEntries(Object.entries(this.music).map(([id, d]) => [id, music(d)])),
     }
@@ -298,6 +319,7 @@ export const buildRegistry = (inputs: unknown[]): Result<ContentRegistry> => {
   const projectiles: Record<string, ProjectileDefData> = {}
   const weapons: Record<string, WeaponDefData> = {}
   const hazards: Record<string, HazardDefData> = {}
+  const fighters: Record<string, FighterDefData> = {}
   const sounds: Record<string, SoundDefData> = {}
   const music: Record<string, MusicDefData> = {}
   const assets: Record<string, AssetDef> = {}
@@ -328,6 +350,7 @@ export const buildRegistry = (inputs: unknown[]): Result<ContentRegistry> => {
     merge('projectile', projectiles, pack.projectiles)
     merge('weapon', weapons, pack.weapons)
     merge('hazard', hazards, pack.hazards)
+    merge('fighter', fighters, pack.fighters)
     merge('sound', sounds, pack.sounds)
     merge('music', music, pack.music)
 
@@ -369,6 +392,7 @@ export const buildRegistry = (inputs: unknown[]): Result<ContentRegistry> => {
     projectiles,
     weapons,
     hazards,
+    fighters,
     sounds,
     music,
     levels,
@@ -402,12 +426,18 @@ export const checkReferences = (reg: ContentRegistry): ContentError[] => {
 
   const { player, enemy } = reg.settings
   // Each trigger's move exists, and a chord names different actions.
-  player.moveset.forEach((t, i) => {
-    expect('move', t.move, 'settings:player', `settings.player.moveset[${i}].move`)
-    const actions = triggerActions(t)
-    if (new Set(actions).size !== actions.length) err('settings:player', `settings.player.moveset[${i}].action`, 'a chord needs different actions')
-  })
-  const presses = new Set([...pressKeys(player.moveset), ...Object.values(reg.weapons).flatMap((w) => pressKeys(w.moveset))])
+  const checkMoveset = (moveset: Settings['player']['moveset'], origin: string, path: string) =>
+    moveset.forEach((t, i) => {
+      expect('move', t.move, origin, `${path}[${i}].move`)
+      const actions = triggerActions(t)
+      if (new Set(actions).size !== actions.length) err(origin, `${path}[${i}].action`, 'a chord needs different actions')
+    })
+  checkMoveset(player.moveset, 'settings:player', 'settings.player.moveset')
+  for (const [id, f] of Object.entries(reg.fighters)) {
+    if (f.moveset) checkMoveset(f.moveset, `fighter:${id}`, `fighters.${id}.moveset`)
+    if (f.model) checkModel(f.model, `fighter:${id}`, `fighters.${id}.model`)
+  }
+  const presses = new Set([...pressKeys(player.moveset), ...Object.values(reg.fighters).flatMap((f) => pressKeys(f.moveset ?? [])), ...Object.values(reg.weapons).flatMap((w) => pressKeys(w.moveset))])
   checkModel(player.model, 'settings:player', 'settings.player.model')
   if (reg.settings.coop.p2Model) checkModel(reg.settings.coop.p2Model, 'settings:coop', 'settings.coop.p2Model')
   expect('move', enemy.attackMove, 'settings:enemy', 'settings.enemy.attackMove')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blockedBetween, crosses, steerRound, type Obstacle } from './avoid'
+import { blockedBetween, crosses, steerRound, type Obstacle, spotBlocked } from './avoid'
 
 const platform: Obstacle = { x: 10, z: -2.4, halfX: 1.5, halfZ: 0.75 }
 const crate: Obstacle = { x: 10, z: 0, halfX: 0.5, halfZ: 0.5 }
@@ -59,5 +59,20 @@ describe('steerRound', () => {
     const to = steerRound({ x: 5, z: -2.4 }, { x: 10, z: -2.4 }, { ...lane, obstacles: [platform] })
     expect(to.x).toBeLessThan(8.3)
     expect(to.z).toBe(-2.4)
+  })
+})
+
+describe('spotBlocked', () => {
+  const avoid = { obstacles: [{ x: 0, z: 0, halfX: 0.75, halfZ: 0.75 }], radius: 0.4, minZ: -3, maxZ: 3 }
+  it('needs room to stand, and nothing in between', () => {
+    const target = { x: 1.6, z: 0 }
+    // Inside the prop, and too close beside it.
+    expect(spotBlocked({ x: 0.4, z: 0 }, target, avoid)).toBe(true)
+    expect(spotBlocked({ x: 1, z: 0 }, target, avoid)).toBe(true)
+    expect(spotBlocked({ x: -2, z: 0 }, target, avoid)).toBe(true)
+    expect(spotBlocked({ x: 2.8, z: 0 }, target, avoid)).toBe(false)
+  })
+  it('lets it climb after a target standing on the prop', () => {
+    expect(spotBlocked({ x: 0.5, z: 0 }, { x: 0, z: 0 }, avoid)).toBe(false)
   })
 })

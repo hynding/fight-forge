@@ -215,6 +215,8 @@ export const MIGRATIONS: MigrationTable = {
   16: (pack) => pack,
   // v18: `survival` settings are new (a pack without them inherits the default pack's); a wave's `maxAlive` is optional.
   17: (pack) => pack,
+  // v19: the `fighters` record and the player's `name` and `blurb` are new and optional.
+  18: (pack) => pack,
 }
 
 export type MigrationResult = { ok: true; value: unknown } | { ok: false; message: string }

@@ -412,9 +412,16 @@ export const Forge = () => {
                 errors={errorMap}
               />
             )}
-            {(node.key === 'settings/player' || node.group === 'enemyTypes') && (
+            {(node.key === 'settings/player' || node.group === 'fighters' || node.group === 'enemyTypes') && (
               <div style={{ marginTop: '10px' }}>
-                <FighterTools key={node.key} pack={pack} node={node} save={(wp) => put(wp, false)} onError={(text) => setMessage({ text, error: true })} />
+                <FighterTools
+                  key={node.key}
+                  pack={pack}
+                  node={node}
+                  save={(wp) => put(wp, false)}
+                  onError={(text) => setMessage({ text, error: true })}
+                  invalid={errors.length > 0}
+                />
               </div>
             )}
             {(node.group === 'sounds' || node.group === 'music') && (

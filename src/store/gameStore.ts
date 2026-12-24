@@ -8,6 +8,8 @@ import type { PropInstance } from '../sim/props'
 import type { HeldWeapon } from '../sim/weapons'
 import type { Level } from '../sim/level'
 import { NO_COMBO, NO_STATS, addHit, comboBonus, gradeLevel, parTime, statsWithHit, type Combo, type GradeResult, type LevelStats } from '../sim/style'
+import { fighterPlayer, pickFighter, type FighterId, type PlayerDef } from '../sim/fighters'
+import { loadFighterPicks } from './fighterPicks'
 import { joinOutcome, type P2Controls } from '../sim/coop'
 
 
@@ -23,6 +25,8 @@ export interface Enemy {
 export interface PlayerState {
   /** 1 for player 1 (`p1` in the scene), 2 for player 2. */
   slot: number
+  /** Who they play: a `fighters` id, or null for the first fighter (the `player` settings). */
+  fighter: FighterId
   health: number
   maxHealth: number
   /** Lives left, including the current one. Losing the last puts the player out. */
@@ -45,13 +49,24 @@ export interface PlayerState {
   controls: P2Controls | null
 }
 
+/** Who player `slot` starts as: their pick in this browser, or (player 2) somebody the others aren't playing. */
+const pickedFighter = (slot: number, others: readonly PlayerState[] = []): FighterId =>
+  pickFighter(
+    getConfig(),
+    slot,
+    loadFighterPicks(),
+    others.map((p) => p.fighter)
+  )
+
 /** A player as a run starts them. */
-export const freshPlayer = (slot: number, controls: P2Controls | null = null): PlayerState => {
+export const freshPlayer = (slot: number, controls: P2Controls | null = null, fighter: FighterId = pickedFighter(slot)): PlayerState => {
   const config = getConfig()
+  const { maxHealth } = fighterPlayer(config, fighter)
   return {
     slot,
-    health: config.player.maxHealth,
-    maxHealth: config.player.maxHealth,
+    fighter,
+    health: maxHealth,
+    maxHealth,
     lives: config.rules.lives,
     meter: config.rules.meter.start,
     respawnCount: 0,
@@ -67,6 +82,15 @@ export const freshPlayer = (slot: number, controls: P2Controls | null = null): P
 
 /** A player's state by slot, if that player is in the game. */
 export const playerState = (s: Pick<GameState, 'players'>, slot: number): PlayerState | undefined => s.players.find((p) => p.slot === slot)
+
+/** What a player's fighter is like: the `player` settings with their fighter's changes. */
+export const playerDef = (s: Pick<GameState, 'players'>, slot: number): PlayerDef => fighterPlayer(getConfig(), playerState(s, slot)?.fighter ?? null)
+
+/** The fighters being played, for a record ("ACE + WREN"); undefined when the content doesn't name them. */
+export const fighterNames = (s: Pick<GameState, 'players'>): string | undefined => {
+  const names = s.players.flatMap((p) => playerDef(s, p.slot).name ?? [])
+  return names.length === s.players.length ? names.join(' + ') : undefined
+}
 
 /** The players with `slot` changed by `f` (others unchanged). */
 const withPlayer = (players: PlayerState[], slot: number, f: (p: PlayerState) => Partial<PlayerState> | null): PlayerState[] =>
@@ -240,7 +264,7 @@ interface GameState {
   startSurvival: () => void
   /** Starts a Forge sandbox fight in a generated level (through the loading screen). */
   /** `players` defaults to the Forge's "2 players" toggle. */
-  startSandbox: (level: Level, origin?: PlaytestOrigin, opts?: { bossHealth?: number; weapon?: string; players?: number }) => void
+  startSandbox: (level: Level, origin?: PlaytestOrigin, opts?: { bossHealth?: number; weapon?: string; players?: number; fighter?: FighterId }) => void
   setForgeTwoPlayers: (on: boolean) => void
   /** Player `slot` switches what they play with (player 2 picking up a controller). */
   setPlayerControls: (slot: number, controls: P2Controls) => void
@@ -326,9 +350,13 @@ const freshLevel = (state: GameState): Partial<GameState> => ({
 const credit = (players: PlayerState[], slot: number | undefined, points: number, ko = false): PlayerState[] =>
   slot === undefined ? players : withPlayer(players, slot, (p) => ({ score: p.score + points, kos: p.kos + (ko ? 1 : 0) }))
 
+/** The players of a new run, as whoever they've picked. */
+const pickedPlayers = (state: GameState): PlayerState[] =>
+  state.players.reduce<PlayerState[]>((all, p) => [...all, freshPlayer(p.slot, p.controls, pickedFighter(p.slot, all))], [])
+
 /** Everything a run starts with. */
 const freshRun = (state: GameState): Partial<GameState> => ({
-  players: state.players.map((p) => freshPlayer(p.slot, p.controls)),
+  players: state.players.map((p) => freshPlayer(p.slot, p.controls, p.fighter)),
   score: 0,
   levelStartScore: 0,
   continuesLeft: getConfig().rules.continues,
@@ -449,7 +477,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const player = playerState(state, slot)
     const outcome = joinOutcome(player, state.continuesLeft)
     if (outcome === 'new') {
-      const players = [...state.players, freshPlayer(slot, controls)].sort((a, b) => a.slot - b.slot)
+      const players = [...state.players, freshPlayer(slot, controls, pickedFighter(slot, state.players))].sort((a, b) => a.slot - b.slot)
       set({ players })
     } else if (outcome === 'continue' && player) {
       const lives = getConfig().rules.lives
@@ -518,6 +546,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     set((state) => ({
       ...freshLevel(state),
       ...freshRun(state),
+      players: pickedPlayers(state),
       levelIndex: Math.max(0, Math.min(getLevels().length - 1, levelIndex)),
       sandbox: null,
       survival: false,
@@ -530,6 +559,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     set((state) => ({
       ...freshLevel(state),
       ...freshRun(state),
+      players: pickedPlayers(state),
       continuesLeft: 0,
       levelIndex: 0,
       sandbox: null,
@@ -539,15 +569,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       gameScreen: 'loading',
     })),
 
-  startSandbox: (level, origin, opts) =>
+  startSandbox: (level, origin, opts) => {
+    const first = freshPlayer(1, null, opts?.fighter)
     set((state) => ({
       ...freshLevel(state),
       ...freshRun(state),
       // With two, player 2 starts on the second keyboard map (a controller's attack takes them onto it).
       players:
         (opts?.players ?? (state.forgeTwoPlayers ? 2 : 1)) >= 2
-          ? [freshPlayer(1), freshPlayer(2, playerState(state, 2)?.controls ?? 'keyboard2')]
-          : [freshPlayer(1)],
+          ? [first, freshPlayer(2, playerState(state, 2)?.controls ?? 'keyboard2', pickedFighter(2, [first]))]
+          : [first],
       levelIndex: 0,
       sandbox: level,
       survival: false,
@@ -556,7 +587,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       playtest: origin ?? null,
       editing: false,
       gameScreen: 'loading',
-    })),
+    }))
+  },
 
   editPlaytest: () => set((state) => (state.sandbox && state.gameScreen === 'playing' ? { editing: true, isPaused: false } : {})),
 
@@ -690,7 +722,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         return { ...paid, score: paid.score + bonus }
       })
       const level = state.sandbox ?? getLevels()[state.levelIndex]
-      const par = level ? parTime(level, (t) => config.enemyTypes[t]?.maxHealth ?? 0, config.player.walkSpeed) : time
+      const par = level ? parTime(level, (t) => config.enemyTypes[t]?.maxHealth ?? 0, Math.min(...state.players.map((p) => playerDef(state, p.slot).walkSpeed))) : time
       return {
         players,
         score,

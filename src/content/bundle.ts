@@ -94,6 +94,7 @@ const modelUrlErrors = (pack: Pack): ContentError[] => {
   }
   if (pack.settings.player) check(pack.settings.player.model, 'settings.player.model')
   if (pack.settings.coop?.p2Model) check(pack.settings.coop.p2Model, 'settings.coop.p2Model')
+  for (const [id, f] of Object.entries(pack.fighters)) if (f.model) check(f.model, `fighters.${id}.model`)
   for (const [id, t] of Object.entries(pack.enemyTypes)) check(t.model, `enemyTypes.${id}.model`)
   return errors
 }
