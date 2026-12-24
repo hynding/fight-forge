@@ -45,7 +45,7 @@ export const SurvivalTools = ({ pack, node }: { pack: WorkspacePack; node: TreeN
                   {summary(wave.enemies.map((e) => e.type))}
                   {wave.hazard && <span style={{ color: '#ffb347' }}> ⚠ {wave.hazard.hazard}</span>}
                 </td>
-                <td style={{ color: '#8890a8' }}>health × {waveHealth(cfg, n).toFixed(2)}</td>
+                <td style={{ color: '#8890a8', whiteSpace: 'nowrap' }}>health × {waveHealth(cfg, n).toFixed(2)}</td>
                 <td style={{ color: '#aaffbb' }}>{drops.length > 0 && `then ${drops.join(', ')}`}</td>
               </tr>
             )
